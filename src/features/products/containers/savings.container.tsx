@@ -18,9 +18,12 @@ const times = (price: number | null, n: number) => (price ? formatVND(price * n)
 export function SavingsContainer({ board, rings }: { board: PriceRow[]; rings: PublicProduct[] }) {
   const { buy, sell } = savings(board);
   const [, month, day] = getCalendarDateString().split("-");
+  const answer = answerOf("tich-tru", rings, { sell });
+  // With its date: this page may stay open overnight
+  if (sell) answer.note = `giá tiệm đăng ngày ${day}/${month}`;
   return (
     <div className={styles.page}>
-      <CornerHead id="tich-tru" name={CORNER_NAMES["tich-tru"]} answer={answerOf("tich-tru", rings, { sell })} />
+      <CornerHead id="tich-tru" name={CORNER_NAMES["tich-tru"]} answer={answer} />
       <div id="bang-tinh" className={corner.savings}>
         {buy || sell ? (
           <>

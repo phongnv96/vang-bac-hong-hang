@@ -1,7 +1,7 @@
-import { KINDS, MATERIALS } from "../configs/products.ts";
+import { KINDS, MATERIALS, PRICE_BANDS } from "../configs/products.ts";
 import type { PriceRow } from "../types/prices";
 import type { Audience, Collection, Kind, Material, PublicProduct, WeightBand } from "../types/products";
-import { filterHref, readFilters, type Filters } from "./product-filters.ts";
+import { filterHref, isFiltered, readFilters, type Filters } from "./product-filters.ts";
 import { lowest, weights, weightSpan } from "./product-pricing.ts";
 import { formatVND, parseVNDToNumber } from "./utils.ts";
 
@@ -83,7 +83,7 @@ export function answerOf(
 
   const here = pieces.filter((p) => p.inStock);
   const forBaby = here.filter((p) => p.audiences.includes("tre-em"));
-  const askBaby = id === "trang-suc-bac" && (filters.audience ? filters.audience === "tre-em" : forBaby.length > 0 || !here.length);
+  const askBaby = id === "trang-suc-bac" && (filters.audience ? filters.audience === "tre-em" : !isFiltered(filters) && (forBaby.length > 0 || !here.length));
   const question =
     id === "do-cuoi"
       ? "Đồ cưới có loại mấy chỉ?"
@@ -106,7 +106,12 @@ export function answerOf(
   }
 
   const counted = askBaby ? forBaby : here;
-  const { price } = lowest(counted.flatMap((p) => p.sizes.filter((size) => size.inStock)));
+  const [from, to] = filters.band ? PRICE_BANDS[filters.band] : [0, Infinity];
+  const { price } = lowest(
+    counted.flatMap(({ sizes }) =>
+      sizes.filter((size) => size.inStock && size.price.kind !== "ask" && size.price.total >= from && size.price.total < to)
+    )
+  );
   const cheapest = price.kind !== "ask" && `${formatVND(price.total)} đ`;
   const estimate = price.kind === "weight";
   if (id === "trang-suc-vang") {

@@ -10,6 +10,10 @@ export function loadPrices(): PriceRow[] {
   return DEFAULT_PRICES;
 }
 
+/** The same for two boards with the same prices posted. */
+export const boardKey = (rows: PriceRow[]) =>
+  JSON.stringify(rows.filter(({ buy, sell }) => buy || sell).map(({ name, buy, sell }) => [name, buy, sell]));
+
 export function savePrices(prices: PriceRow[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(prices));
 }

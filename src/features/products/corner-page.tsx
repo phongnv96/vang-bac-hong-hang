@@ -10,8 +10,8 @@ export type CornerPageProps = { searchParams: Promise<Record<string, string | st
 
 const ABOUT: Record<CornerId, string> = {
   "tich-tru": "Hôm nay mua 1 chỉ, 2 chỉ, 5 chỉ hay 1 cây nhẫn tròn hết bao nhiêu, bán lại được bao nhiêu. Giá tại tiệm.",
-  "do-cuoi": "Kiềng, lắc, nhẫn, bông tai cho ngày cưới tại tiệm, món nào cũng ghi mấy chỉ và giá theo giá vàng hôm nay.",
-  "trang-suc-vang": "Trang sức vàng cho nữ, nam và trẻ em đang có tại tiệm, giá theo giá vàng hôm nay.",
+  "do-cuoi": "Kiềng, lắc, nhẫn, bông tai cho ngày cưới đang có tại tiệm. Xem mẫu, số chỉ và giá, rồi nhắn Zalo hỏi tiệm.",
+  "trang-suc-vang": "Trang sức vàng cho nữ, nam và trẻ em đang có tại tiệm. Xem mẫu và giá, rồi nhắn Zalo hỏi tiệm.",
   "trang-suc-bac": "Lắc, vòng, dây chuyền, nhẫn bạc cho trẻ em, nữ và nam đang có tại tiệm.",
 };
 

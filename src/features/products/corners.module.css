@@ -271,7 +271,7 @@
   font-size: 0.8em;
   font-weight: 500;
 }
-.savings p {
+.savings table + p {
   margin-top: 0.875rem;
   color: #d3aeaa;
 }
@@ -302,7 +302,6 @@
     height: 11rem;
   }
   .question {
-    min-height: 0;
     font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
   }
   .groups {
@@ -329,6 +328,13 @@
   }
   .choices a {
     padding: 0 0.875rem;
+  }
+}
+
+/* From here on every question fits on one line */
+@media (min-width: 1200px) {
+  .question {
+    min-height: 0;
   }
 }
 

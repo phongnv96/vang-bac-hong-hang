@@ -67,6 +67,18 @@ test("silver: for children first, and the question fits the answer", () => {
   assert.deepEqual([answerOf("trang-suc-bac", [both], { filters }).question, ...answer("trang-suc-bac", [both], { filters })], ["Có những đồ bạc nào?", "1 món đang có"]);
 });
 
+test("once the pieces are filtered, the answer is about the ones in the list", () => {
+  const child = piece({ audiences: ["tre-em"] }, [[null, 500000, true]]);
+  const lady = piece({}, [[null, 200000, true]]);
+  const by = (over) => { const { question, answer, note } = answerOf("trang-suc-bac", [child, lady], { filters: { ...NONE, ...over } }); return [question, answer, note]; };
+  assert.deepEqual(by({ kind: "nhan" }), ["Có những đồ bạc nào?", "2 món đang có", "từ 200.000 đ"]);
+  assert.deepEqual(by({ inStock: true })[1], "2 món đang có");
+  assert.deepEqual(by({ audience: "tre-em" }).slice(0, 2), ["Có đồ bạc cho bé không?", "1 món cho bé"]);
+  assert.equal(by({})[1], "1 món cho bé");
+  const two = piece({ material: "nu-trang" }, [[1, 3e6, true], [2, 6e6, true]]);
+  assert.deepEqual(answer("trang-suc-vang", [two], { filters: { ...NONE, band: "5-15" } }), ["6.000.000 đ", "1 món đang có"], "a price inside the band that was asked for");
+});
+
 test("nothing in stock is never answered with no", () => {
   for (const id of CORNERS.slice(1)) {
     assert.deepEqual(answer(id, []), ["Nhắn Zalo hỏi tiệm"], id);

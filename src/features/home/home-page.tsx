@@ -6,8 +6,8 @@ import { SectionTitle } from "@/components/brand/section-title";
 import { MAP_URL, SHOP_ADDRESS, SHOP_PHONE, ZALO_URL } from "@/configs/contact";
 import { CornerDoors } from "@/features/products/components/corner-doors";
 import { SeasonBanner } from "@/features/products/components/season-banner";
-import { formatCode, weightText } from "@/lib/product-pricing";
 import { DisplayCase } from "./display-case";
+import { boardKey } from "@/lib/prices";
 import { loadShowcase } from "./showcase";
 import { ZaloQr } from "./zalo-qr";
 import { HomePrices } from "./home-prices";
@@ -21,10 +21,10 @@ const SERVICES: { name: string; icon: BrandIconName; text: string }[] = [
 ];
 
 export async function HomePage() {
-  const { doors, season, featured } = await loadShowcase();
+  const { board, doors, season, featured } = await loadShowcase();
   return (
     <div className={styles.home}>
-      <RingStage behind={<HomePrices />}>
+      <RingStage behind={<HomePrices pricedBy={boardKey(board)} />}>
         <div className={styles.banner}>
           <h1 className={styles.name}>
             <span className="sr-only">Vàng Bạc Hồng Hằng</span>
@@ -70,17 +70,7 @@ export async function HomePage() {
         </section>
       )}
 
-      {featured.length > 1 && (
-        <DisplayCase
-          pieces={featured.map((product) => ({
-            href: `/san-pham/${formatCode(product.code)}`,
-            name: product.name,
-            image: product.images[0],
-            weight: weightText(product),
-            from: product.from,
-          }))}
-        />
-      )}
+      {featured.length > 1 && <DisplayCase pieces={featured} />}
 
       <section id="cua-hang" className={styles.shop}>
         <figure className={`${styles.shopPhoto} ${styles.opens}`}>
