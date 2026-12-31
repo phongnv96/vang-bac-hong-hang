@@ -1,0 +1,176 @@
+# Bốn góc: trang web xoay quanh bốn lý do khách quê tới tiệm
+
+Trạng thái: **chờ duyệt**, 31/12/2026. Xây tiếp trên trang sản phẩm (PR số 7).
+
+Chỗ nào ghi *(đề xuất)* là phần người thiết kế tự quyết, bạn chưa xác nhận riêng.
+
+## Mục đích
+
+Bạn cho biết: tiệm ở quê, khách chủ yếu tới vì **vàng tích trữ, đồ cưới, bạc cho trẻ em, trang sức vàng tây**. Khách mua đồ
+cưới hỏi **từng món, theo chỉ**. Vậy mở trang ra phải thấy ngay bốn việc đó, và mỗi góc trả lời đúng câu khách hay hỏi, để
+họ gọi, nhắn Zalo hoặc ghé tiệm.
+
+Hiện nay vàng tích trữ chỉ là ô cuối dẫn về bảng giá, đồ cưới là một danh sách chung, bạc trẻ em không có lối riêng, vàng tây
+nằm lẫn với Nữ Trang, và trang chủ không nhắc tới trẻ em.
+
+## Phạm vi
+
+**Có:** bốn ô trên trang chủ và trang sản phẩm, bốn trang góc, lọc theo số chỉ, ghi được số chỉ cho món giá cố định.
+
+**Không:** ghép bộ cưới, tính ngược từ số tiền ra số chỉ, giỏ hàng, bạc tính theo cân nặng, thêm mục vào thanh menu.
+
+**Không được xảy ra:**
+- Hiện số tiền từ giá của ngày khác, hoặc tự đoán giá còn thiếu.
+- Hứa hẹn lãi hay khuyên nên mua vàng. Trang chỉ nói giá hôm nay của tiệm.
+- Hình vẽ hay ảnh mượn trông như hàng của tiệm.
+- Chủ tiệm phải đăng món nhiều bước hơn bây giờ.
+
+## Các cách đã cân nhắc
+
+| Cách | Được | Mất |
+|---|---|---|
+| **Bốn góc riêng (bạn chọn)** | Mỗi góc trả lời đúng câu hỏi của nhóm khách đó, có link riêng để gửi Zalo | Nhiều việc nhất |
+| Chỉ bốn lối vào danh sách đã lọc | Nhanh, gọn | Góc nào cũng giống nhau, tích trữ vẫn chỉ dẫn về bảng giá |
+| Bày cả bốn nhóm trên trang chủ | Không phải bấm | Trang dài, nhóm chưa có hàng thì trống |
+
+## Hình ảnh: nét vẽ vàng
+
+![Bản phác hướng đã chọn](2026-12-31-bon-goc-phac.webp)
+
+Bản phác cho thấy ý, không phải số đo. Giá và món trong đó là ví dụ.
+
+- Mỗi góc có **một món vẽ bằng nét bút của logo**: chồng nhẫn tròn, kiềng cưới có hoa, lắc hai đầu treo chuông, dây chuyền có mặt.
+  Nét vàng trên nhung đỏ; riêng Bạc cho bé nét màu bạc trên nền ánh bạc, để tách hẳn khỏi vàng.
+- Cùng hình đó đứng lớn ở đầu trang của góc, bên phải tên góc, nên bấm vào là biết mình tới đúng chỗ.
+- Hình tự vẽ ra một lần khi cuộn tới, rồi có một cử động nhỏ: chuông rung, mặt dây đung đưa. Rê chuột thì lặp lại, giống các
+  biểu tượng hiện có. Khách tắt chuyển động thì hình đứng yên *(đề xuất)*.
+- Đã cân nhắc: "bạn hỏi, tiệm trả lời" (bốn câu hỏi lớn kèm câu trả lời) và tường ảnh. Lấy phần hay nhất của cách hỏi đáp: dòng
+  chữ vàng ở mỗi ô trả lời bằng hàng thật khi đã có hàng.
+
+## Bốn ô lối vào
+
+```
+Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → món nổi bật → tiệm → sổ tích lũy → liên hệ
+
+              Bạn ghé tiệm vì việc gì?
+ [chồng nhẫn]    [kiềng]            [lắc chuông]        [dây chuyền]
+ Vàng tích trữ   Đồ cưới            Bạc cho bé          Vàng tây
+ Một chỉ hôm nay Kiềng, lắc, nhẫn   Lắc, vòng, dây bạc  Trang sức 10K
+ 17.400.000 đ    12 món, 1 đến 5 chỉ 8 món, từ 250.000 đ 14 món, từ 1.900.000 đ
+```
+
+- Bốn ô luôn hiện đủ, đúng thứ tự này, kể cả khi góc chưa có món. Điện thoại hai ô một hàng.
+- **Dòng chữ vàng** lấy từ hàng thật còn hàng:
+  - Vàng tích trữ: giá bán ra một chỉ Nhẫn Tròn hôm nay. Chưa đăng giá: "Xem giá nhẫn tròn".
+  - Đồ cưới: số món và khoảng số chỉ. Bạc cho bé, Vàng tây: số món và giá thấp nhất.
+  - Thiếu số chỉ hoặc giá thì chỉ ghi số món. Góc chưa có món còn hàng: "Hỏi mẫu qua Zalo".
+  - "12 món" là số mẫu đang đăng, không phải số lượng tồn kho.
+- Trên `/san-pham`, bốn ô này thay sáu ô "Bạn đang tìm gì?", hiện cả khi tiệm chưa đăng món nào.
+- Bộ lọc ở `/san-pham` thêm nhóm **Dịp**, để "Quà tặng" không mất lối vào *(đề xuất)*. Nhóm này gồm Quà tặng và các bộ đang trong
+  mùa, có món. Bộ hết mùa hoặc không đặt ngày vẫn chỉ mở bằng link như hiện nay. Đồ cưới không nằm ở đây vì đã có góc riêng.
+- Bốn ảnh minh họa ở phần "Trang sức cho ngày thường và ngày cưới" bỏ đi. Phần đó chỉ hiện khi có đủ bốn món nổi bật còn hàng
+  *(đề xuất)*. Nhờ vậy trang chủ chỉ còn một ảnh mượn, là ảnh thợ kim hoàn.
+
+## Bốn góc
+
+Mỗi góc có tên, một câu dẫn, hình vẽ của góc, và tiêu đề riêng khi gửi link. Ảnh kèm link là hình vẽ của góc đó, làm sẵn một
+lần, không đổi theo hàng *(đề xuất)*. Góc chưa có món: nói tiệm đang đưa lên, có nút nhắn Zalo hỏi đúng nhóm đó. Thẻ món và
+trang từng món dùng lại như hiện nay.
+
+### Vàng tích trữ `/tich-tru`
+
+Khách hỏi: hôm nay mua hết bao nhiêu, bán lại được bao nhiêu?
+
+```
+Nhẫn Tròn, giá tiệm đăng ngày 31/12        Mua hết          Bán lại hôm nay
+1 chỉ                                      17.400.000       17.000.000
+2 chỉ                                      34.800.000       34.000.000
+5 chỉ                                      87.000.000       85.000.000
+1 cây (10 chỉ)                            174.000.000      170.000.000
+```
+
+(Số trên là ví dụ.)
+
+- "Mua hết" = giá **bán ra** × số chỉ. "Bán lại" = giá **mua vào** × số chỉ. Dưới bảng ghi: giá tại tiệm, chưa gồm tiền công
+  nếu món có công, gọi để chốt giá.
+- Thiếu một chiều giá thì cột đó để dấu gạch. Thiếu cả hai thì thay bảng bằng "Tiệm chưa đăng giá hôm nay" và nút gọi.
+- Dưới bảng: nút Gọi và Nhắn Zalo, lối vào sổ tích lũy, rồi các món Nhẫn Tròn đang đăng (không có thì ẩn phần này).
+
+### Đồ cưới `/do-cuoi`
+
+Khách hỏi: món này mấy chỉ, bao nhiêu tiền?
+
+- Gồm các món chủ tiệm chọn vào bộ "Đồ cưới". Tên và câu giới thiệu lấy từ bộ đó, chủ tiệm sửa được.
+- Chưa lọc: xếp thành từng nhóm Kiềng, Lắc và vòng, Nhẫn, Bông tai, Dây chuyền, Mặt dây, Khác. Nhóm trống thì ẩn. Mỗi nhóm hiện
+  tối đa 8 món, còn nữa thì có nút "Xem cả … món", dẫn tới góc này đã lọc theo loại đó.
+- Lọc: **Số chỉ** (dưới 1, 1 đến dưới 2, 2 đến dưới 5, từ 5 *(đề xuất)*), Loại, Chất liệu, Còn hàng. Đã lọc thì hiện lưới đều.
+- Món nhiều cỡ khớp khi có một cỡ còn hàng nằm trong mức. Món đã hết sạch hàng thì xét mọi cỡ và đứng cuối, để khách còn hỏi đặt
+  làm, giống cách lọc giá đang làm. Món chưa ghi số chỉ không thuộc mức nào, và trang nói rõ có bao nhiêu món như vậy.
+- Đây là danh sách đồ cưới **duy nhất**: mọi địa chỉ `/san-pham?dip=do-cuoi…` chuyển về `/do-cuoi`, giữ lại Loại, Chất liệu, Còn
+  hàng và bỏ các mục lọc mà góc này không có.
+
+### Bạc cho bé `/bac-cho-be`
+
+Khách hỏi: có cỡ cho bé nhà mình không?
+
+- Phần đầu: món **Bạc** cho **Trẻ em**. Dưới dòng số chỉ, thẻ món ghi thêm các cỡ còn hàng, ví dụ "Cỡ: 1 tuổi, 2 tuổi", lấy
+  đúng tên cỡ chủ tiệm gõ. Món chỉ có một cỡ không có tên cỡ thì không có dòng này; chủ tiệm ghi cỡ vào tên món nếu cần.
+- Phần dưới "Vàng cho bé": món cho Trẻ em bằng Nhẫn Tròn, Nữ Trang hoặc Vàng Tây 10K, thẻ món ghi như trên. Không có thì ẩn.
+- Không có bộ lọc, vì số món ít *(đề xuất)*.
+
+### Vàng tây `/vang-tay`
+
+Khách hỏi: có mẫu nào vừa tiền?
+
+- Gồm món có chất liệu **Vàng Tây 10K**, đúng tên trên bảng giá. Nữ Trang vẫn nằm ở trang sản phẩm.
+- Chưa lọc: xếp theo nhóm loại như Đồ cưới, nhưng Nhẫn, Dây chuyền, Lắc và vòng, Bông tai lên trước *(đề xuất)*.
+- Lọc: Loại, Giá (các mức đang có), Còn hàng.
+- Món tính theo cân nặng mà hôm nay tiệm chưa đăng giá Vàng Tây 10K thì hiện "Nhắn Zalo hỏi giá", và trang nói rõ có bao nhiêu
+  món không lọc theo giá được. Món giá cố định thì không phụ thuộc bảng giá.
+
+Một món có thể nằm ở nhiều góc, ví dụ nhẫn cưới vàng tây. Như vậy là đúng ý.
+
+## Số chỉ nổi rõ
+
+- Trên mọi thẻ món, số chỉ đứng riêng một dòng ngay trên giá, chữ lớn hơn dòng chất liệu. Món nhiều cỡ ghi khoảng, ví dụ
+  "1 đến 2 chỉ", thay cho "3 cỡ". Khoảng này lấy từ các cỡ còn hàng, hết sạch thì lấy mọi
+  cỡ. Món không có số chỉ thì vẫn ghi số cỡ như cũ.
+- Trang từng món luôn ghi số chỉ nếu có, kể cả khi chưa có giá. Hiện chưa có giá thì số chỉ cũng mất.
+
+## Chủ tiệm làm gì khác
+
+Chỉ một điều: món **giá cố định** có thêm ô "Trọng lượng (chỉ)", bỏ trống được. Hiện chỉ món theo cân nặng và báo giá riêng ghi
+được số này, còn bạc và món có đá thường bán giá cố định. Ngoài ra đăng món như cũ; món tự vào đúng góc theo chất liệu, cho ai
+và dịp.
+
+## Ràng buộc
+
+- Giá tính một chỗ, theo ngày Việt Nam, như trang sản phẩm. Khách không bao giờ nhận được số lượng tồn.
+- Mất database: trang chủ vẫn mở được, bốn ô vẫn hiện nhưng không có số liệu. Các góc, trang sản phẩm và trang từng món hiện
+  "Trang đang không tải được" kèm nút gọi và Zalo; không được nói nhầm là chưa có món hay chưa đăng giá.
+- Bộ lọc nằm trên địa chỉ trang, chạy được khi chưa tải xong script. Giá trị lạ trên địa chỉ thì bỏ qua.
+- Giao diện theo `DESIGN.md`. Bảng ở góc tích trữ dùng giấy sổ như bảng tách giá. Dùng được bằng bàn phím và khi tắt chuyển động.
+- Không đổi cấu trúc database, không thêm thư viện.
+
+## Cần tiệm xác nhận
+
+- Giá Nhẫn Tròn trên bảng là giá **một chỉ**. Sổ tích lũy và giá món đang tính như vậy; sai thì cả bảng tích trữ sai.
+- Tiệm mua lại nhẫn tròn đúng theo giá "Mua vào" trên bảng.
+- Tiệm có đăng giá Vàng Tây 10K mỗi ngày không. Nếu không, món vàng tây nên đăng giá cố định thì khách mới thấy giá.
+
+Các điều này không chặn việc làm, nhưng phải xong trước khi đưa cho khách xem.
+
+## Biết là xong khi
+
+- Đăng giá Nhẫn Tròn: ô trang chủ và bốn dòng ở góc tích trữ khớp phép nhân tay. Xóa giá thì không còn con số nào.
+- Đăng một lắc bạc trẻ em ba cỡ, giá cố định, có số chỉ: hiện ở Bạc cho bé với số chỉ và đúng tên các cỡ còn hàng, không hiện ở Vàng tây.
+- Đồ cưới lọc "2 đến dưới 5 chỉ" ra đúng món, kể cả món nhiều cỡ; món còn hàng không khớp nhờ một cỡ đã hết.
+- Dòng chữ vàng ở bốn ô khớp với đếm tay, và đổi theo khi bán hết hoặc đăng thêm.
+- Góc trống, tiệm chưa đăng món nào, và mất database đều hiện trang tử tế, đúng lý do, không có hàng mẫu.
+- Gửi link từng góc hiện đúng tên và ảnh của góc đó.
+- Xem được trên điện thoại 360 px và máy tính. Kiểm tra tự động cho: chia món vào góc, lọc số chỉ, dòng chữ vàng, bảng tích trữ.
+
+## Để người làm quyết
+
+Cách chia file, tên tham số trên địa chỉ, bố cục chi tiết từng cỡ màn hình, câu chữ dẫn của từng góc trong tinh thần `PRODUCT.md`,
+độ dày nét và cử động cụ thể của bốn hình vẽ.
