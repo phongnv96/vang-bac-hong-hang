@@ -55,42 +55,70 @@ CREATE TABLE admin_sessions (
 );
 
 -- =============================================
--- Bảng danh mục sản phẩm (Categories)
--- =============================================
-CREATE TABLE categories (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  slug TEXT NOT NULL UNIQUE,
-  name TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT now()
-);
-
--- =============================================
--- Bảng sản phẩm (Products)
+-- Sản phẩm. Các mã kind, material, audiences nằm ở src/configs/products.ts
 -- =============================================
 CREATE TABLE products (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  slug TEXT NOT NULL UNIQUE,
-  name TEXT NOT NULL,
-  category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
-  material TEXT,
-  weight TEXT,
-  stone TEXT,
-  description TEXT,
-  base_price NUMERIC, -- Giá tham khảo (Tùy chọn)
-  is_active BOOLEAN DEFAULT true,
-  created_at TIMESTAMPTZ DEFAULT now(),
-  updated_at TIMESTAMPTZ DEFAULT now()
+  id            UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  code          INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY UNIQUE, -- HH-012
+  name          TEXT NOT NULL,
+  kind          TEXT NOT NULL,
+  material      TEXT NOT NULL,
+  material_note TEXT NOT NULL DEFAULT '',
+  audiences     TEXT[] NOT NULL,
+  pricing       TEXT NOT NULL CHECK (pricing IN ('weight', 'fixed', 'ask')),
+  stone         TEXT NOT NULL DEFAULT '',
+  description   TEXT NOT NULL DEFAULT '',
+  featured      BOOLEAN NOT NULL DEFAULT false,
+  hidden        BOOLEAN NOT NULL DEFAULT false,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Bảng lưu trữ hình ảnh sản phẩm (One-to-many)
-CREATE TABLE product_images (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  product_id UUID REFERENCES products(id) ON DELETE CASCADE,
-  image_url TEXT NOT NULL,
-  is_primary BOOLEAN DEFAULT false,
-  display_order INTEGER DEFAULT 0,
-  created_at TIMESTAMPTZ DEFAULT now()
+CREATE TABLE product_sizes (
+  id         UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  label      TEXT NOT NULL DEFAULT '', -- trống khi món chỉ có một cỡ
+  quantity   INTEGER NOT NULL CHECK (quantity >= 0), -- không bao giờ gửi cho khách
+  weight     NUMERIC(8, 3) CHECK (weight > 0), -- chỉ
+  labour     BIGINT CHECK (labour >= 0),
+  price      BIGINT CHECK (price > 0),
+  position   INTEGER NOT NULL
 );
+
+CREATE INDEX idx_product_sizes_product ON product_sizes (product_id, position);
+
+CREATE TABLE product_images (
+  id         UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  url        TEXT NOT NULL,
+  position   INTEGER NOT NULL
+);
+
+CREATE INDEX idx_product_images_product ON product_images (product_id, position);
+
+-- Bộ sưu tập theo dịp; có ngày thì tự hiện và tự ẩn
+CREATE TABLE collections (
+  id         UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  slug       TEXT NOT NULL UNIQUE,
+  name       TEXT NOT NULL,
+  intro      TEXT NOT NULL DEFAULT '',
+  cover_url  TEXT,
+  starts_on  DATE,
+  ends_on    DATE,
+  builtin    BOOLEAN NOT NULL DEFAULT false, -- lối vào cố định của trang sản phẩm, không xóa được
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (ends_on >= starts_on)
+);
+
+INSERT INTO collections (slug, name, builtin) VALUES ('do-cuoi', 'Đồ cưới', true), ('qua-tang', 'Quà tặng', true);
+
+CREATE TABLE collection_products (
+  collection_id UUID NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
+  product_id    UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  PRIMARY KEY (collection_id, product_id)
+);
+
+CREATE INDEX idx_collection_products_product ON collection_products (product_id);
 
 -- =============================================
 -- Bảng Đơn Hàng / Đăng ký Tư vấn (Leads)

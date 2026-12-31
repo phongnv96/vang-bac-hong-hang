@@ -8,6 +8,12 @@ Start PostgreSQL (needs Docker). The schema in `db/schema.sql` is created on the
 docker compose up -d --wait
 ```
 
+A database made before 31/12/2026 needs the product tables brought up to date once:
+
+```bash
+docker compose exec -T db psql -U honghang -v ON_ERROR_STOP=1 honghang < db/migrations/2026-12-31-products.sql
+```
+
 Create `.env.local`:
 
 ```
