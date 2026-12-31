@@ -38,7 +38,7 @@ export interface Product {
 }
 
 export type Price =
-  | { kind: "weight"; perChi: number; gold: number; labour: number; total: number }
+  | { kind: "weight"; total: number } // gold and labour together: the shop does not give out its labour
   | { kind: "fixed"; total: number }
   | { kind: "ask" };
 

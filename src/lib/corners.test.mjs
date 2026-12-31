@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerOf, choicesOf, cornerFilters, CORNERS, doorsOf, groupsOf, inCorner, savings, takenApart } from "./corners.ts";
+import { answerOf, choicesOf, cornerFilters, CORNERS, doorsOf, groupsOf, inCorner, savings } from "./corners.ts";
 import { readFilters } from "./product-filters.ts";
 
 const NONE = readFilters({});
@@ -48,7 +48,7 @@ test("wedding: how many chỉ there are, of sizes in stock only", () => {
 
 test("gold: the lowest price, and whether it is an estimate", () => {
   const byWeight = piece({ material: "nu-trang" });
-  byWeight.sizes[0].price = { kind: "weight", perChi: 1, gold: 1, labour: 0, total: 1900000 };
+  byWeight.sizes[0].price = { kind: "weight", total: 1900000 };
   assert.deepEqual(answer("trang-suc-vang", [piece({}, [[1, 5e6, true]]), byWeight]), ["Khoảng 1.900.000 đ", "2 món đang có"]);
   assert.deepEqual(answer("trang-suc-vang", [piece({}, [[1, 5e6, true], [1, 1e6, false]])]), ["5.000.000 đ", "1 món đang có"], "not the price of a size that is gone");
   assert.deepEqual(answer("trang-suc-vang", [piece({}, [[1, 0, true]])]), ["1 món đang có"]);
@@ -133,20 +133,4 @@ test("the doors stand open whatever happens", () => {
   assert.deepEqual(open.map((d) => [d.name, d.answer]), [["Vàng tích trữ", "17.400.000 đ"], ["Cưới hỏi", "2 chỉ"], ["Trang sức vàng", "Nhắn Zalo hỏi tiệm"], ["Trang sức bạc", "1 món cho bé"]]);
   const shut = doorsOf();
   assert.deepEqual(shut.map((d) => [d.id, d.answer, d.note, d.choices]), CORNERS.map((id) => [id, "Gọi tiệm", undefined, []]));
-});
-
-test("the piece taken apart on the home page is one whose parts are known", () => {
-  const weighed = (sizes, over) => {
-    const p = piece({ featured: true, material: "nu-trang", ...over }, sizes.map(([w, , inStock]) => [w, 1, inStock]));
-    p.sizes.forEach((s, i) => { s.price = sizes[i][1] ? { kind: "weight", perChi: 10e6, gold: sizes[i][1], labour: 5e5, total: sizes[i][1] + 5e5 } : { kind: "ask" }; });
-    return p;
-  };
-  const fixed = piece({ featured: true });
-  const unpriced = weighed([[1, 0, true]]);
-  const gone = weighed([[1, 10e6, false]]);
-  const plain = weighed([[1, 10e6, true]], { featured: false });
-  const right = weighed([[3, 30e6, false], [2, 20e6, true]]);
-  const { product, size } = takenApart([fixed, unpriced, gone, plain, right]);
-  assert.deepEqual([product.id, size.weight, size.price.gold], [right.id, 2, 20e6]);
-  assert.equal(takenApart([fixed, unpriced, gone, plain]), null);
 });

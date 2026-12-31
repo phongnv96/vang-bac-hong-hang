@@ -192,7 +192,7 @@ export function ProductForm({ start, collections, sell, call, onSaved, onClose }
             { inputMode: "decimal", placeholder: "ví dụ 1,5" }
           )}
           {draft.pricing === "weight" &&
-            text(`cong-${i}`, "Tiền công (đồng)", size.labour, (labour) => setSize(i, { labour: money(labour) }), {
+            text(`cong-${i}`, "Tiền công (đồng), khách không thấy", size.labour, (labour) => setSize(i, { labour: money(labour) }), {
               inputMode: "numeric",
               placeholder: "không lấy thì nhập 0",
             })}
@@ -235,7 +235,7 @@ export function ProductForm({ start, collections, sell, call, onSaved, onClose }
       </div>
       <label className={styles.check}>
         <input type="checkbox" checked={draft.featured} onChange={(e) => set({ featured: e.target.checked })} />
-        Món nổi bật: được ô ảnh lớn, và có thể lên trang chủ
+        Món nổi bật, được ô ảnh lớn
       </label>
 
       <div className={styles.formFoot}>

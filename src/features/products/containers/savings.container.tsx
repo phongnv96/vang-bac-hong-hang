@@ -57,8 +57,8 @@ export function SavingsContainer({ board, rings }: { board: PriceRow[]; rings: P
               </tbody>
             </table>
             <p>
-              Đồng Việt Nam, theo giá tại tiệm ngày {day}/{month}, chưa gồm tiền công nếu món có công. Giá có thể đổi trong ngày, gọi tiệm
-              để chốt giá.
+              Đồng Việt Nam, giá vàng tính theo chỉ tại tiệm ngày {day}/{month}. Giá trọn một món có thể khác, và giá có thể đổi trong ngày:
+              gọi tiệm để chốt giá.
             </p>
           </>
         ) : (

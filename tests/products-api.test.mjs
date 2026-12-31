@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, unlink } from "node:fs/promises";
 import { after, before, test } from "node:test";
+import { priceOf, sellPrices } from "../src/lib/product-pricing.ts";
 import { BASE, db, signIn } from "./session.mjs";
 
 let admin;
@@ -163,9 +164,9 @@ test("a piece on show cannot be deleted, a hidden one can", async () => {
   assert.equal((await api("DELETE", "/products/khong-phai-uuid")).status, 404);
 });
 
-test("what visitors are sent holds neither the stock nor hidden pieces", async () => {
+test("what visitors are sent holds neither the stock, nor the labour, nor hidden pieces", async () => {
   const wedding = await db.query("SELECT id FROM collections WHERE slug = 'do-cuoi'");
-  const shown = await create({ name: `${MARK} đang bày`, collectionIds: [wedding.rows[0].id], sizes: [size({ quantity: 91357 })] });
+  const shown = await create({ name: `${MARK} đang bày`, collectionIds: [wedding.rows[0].id], sizes: [size({ quantity: 91357, labour: 731951 })] });
   const hidden = await create({ name: `${MARK} đã giấu`, collectionIds: [wedding.rows[0].id] });
   await api("PATCH", `/products/${hidden}`, { hidden: true });
   const code = `HH-${String((await read(shown)).code).padStart(3, "0")}`;
@@ -174,7 +175,7 @@ test("what visitors are sent holds neither the stock nor hidden pieces", async (
     const html = await (await fetch(BASE + path)).text();
     assert.ok(html.includes(`${MARK} đang bày`), path);
     // As a number of its own: any four digits turn up in some photograph's name sooner or later
-    for (const secret of [/(?<![\w-])91357(?![\w-])/, /quantity/, /đã giấu/]) assert.doesNotMatch(html, secret, path);
+    for (const secret of [/(?<![\w-])91357(?![\w-])/, /quantity/, /đã giấu/, /labour/i, /731.?951/]) assert.doesNotMatch(html, secret, path);
   }
   assert.equal((await fetch(`${BASE}/san-pham/${hiddenCode}`)).status, 404);
 });
@@ -230,21 +231,28 @@ test("a collection in season leads the list, and its address shows only its piec
   assert.ok(outside);
 });
 
-test("the home page always has its four doors, and takes the price of a featured piece apart", async () => {
-  const home = async () => (await fetch(BASE)).text();
-  const ids = [];
-  ids.push(await create({ name: `${MARK} nổi bật`, featured: true }));
-  const full = await home();
-  // The newest featured piece, but only on a day with a price for its gold
+test("the price a visitor reads is the one the owner was shown", async () => {
   const { prices } = await (await fetch(`${BASE}/api/prices`)).json();
-  const priced = prices.some(({ name, sell }) => name === "Nữ Trang" && sell);
-  assert.equal(full.includes(`${MARK} nổi bật`), priced);
-  assert.ok(priced || !full.includes("Tiền công"));
+  const sell = sellPrices(prices);
+  const cases = [
+    { material: "nu-trang", sizes: [size({ weight: 0.777, labour: 0 })] },
+    { material: "vang-10k", sizes: [size({ weight: 2.055, labour: 123000 })] },
+    { material: "nhan-tron", sizes: [size({ weight: 0.0005 * 1000, labour: 1 })] },
+    { material: "bac", pricing: "fixed", sizes: [size({ labour: null, price: 350000 })] },
+    { material: "nu-trang", pricing: "ask", sizes: [size({ labour: null })] },
+  ];
+  for (const over of cases) {
+    const { code } = await read(await create(over));
+    const html = await (await fetch(`${BASE}/san-pham/HH-${String(code).padStart(3, "0")}`)).text();
+    const price = priceOf({ pricing: "weight", ...over }, over.sizes[0], sell);
+    const said = price.kind === "ask" ? "Nhắn Zalo hỏi giá" : `${price.total.toLocaleString("vi-VN")}\u00a0đ`;
+    assert.ok(html.includes(said), `${JSON.stringify(over)}: ${said}`);
+  }
+});
 
-  for (const id of ids) await api("PATCH", `/products/${id}`, { hidden: true });
-  const html = await home();
-  assert.ok(!html.includes(`${MARK} nổi bật`));
-  for (const page of [full, html]) for (const door of ["tich-tru", "do-cuoi", "trang-suc-vang", "trang-suc-bac"]) assert.ok(page.includes(`href="/${door}"`), door);
+test("the home page always has its four doors", async () => {
+  const html = await (await fetch(BASE)).text();
+  for (const door of ["tich-tru", "do-cuoi", "trang-suc-vang", "trang-suc-bac"]) assert.ok(html.includes(`href="/${door}"`), door);
 });
 
 test("a sale made while the form was open is not undone by saving it", async () => {

@@ -16,7 +16,7 @@ export function sellPrices(board: PriceRow[]): Map<Material, number> {
   return sell;
 }
 
-/** `sell` holds what the shop asks today per chỉ, by material. */
+/** `sell` holds what the shop asks today per chỉ, by material. For visitors the database makes the same sum, see FOR_VISITORS. */
 export function priceOf(
   product: { pricing: Pricing; material: Material },
   size: Pick<Size, "weight" | "labour" | "price">,
@@ -26,10 +26,9 @@ export function priceOf(
   const perChi = sell.get(product.material);
   if (product.pricing !== "weight" || !byWeight(product.material)) return ASK;
   if (!perChi || !size.weight || size.labour === null) return ASK;
-  // Rounded here and not at the end, so that the lines the customer reads add up. The weight goes in as whole
-  // thousandths: 2.05 as a fraction is a little less than 2.05, and would turn a half down.
+  // The weight goes in as whole thousandths: 2.05 as a fraction is a little less than 2.05, and would turn a half down.
   const gold = Math.round((perChi * Math.round(size.weight * 1000)) / 1_000_000) * 1000;
-  return { kind: "weight", perChi, gold, labour: size.labour, total: gold + size.labour };
+  return { kind: "weight", total: gold + size.labour };
 }
 
 /** The price to show for a piece as a whole. `several`: its sizes cost different amounts. */

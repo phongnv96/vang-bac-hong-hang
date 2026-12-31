@@ -65,7 +65,7 @@ test("every unfinished piece is kept on its own", () => {
 });
 
 test("the owner sees the customer's price, or why there is none", () => {
-  assert.deepEqual(preview(filled(), sell), { price: { kind: "weight", perChi: 10000000, gold: 15000000, labour: 300000, total: 15300000 }, several: false });
+  assert.deepEqual(preview(filled(), sell), { price: { kind: "weight", total: 15300000 }, several: false });
   assert.equal(preview(filled(), {}).reason, "Hôm nay chưa đăng giá Nhẫn Tròn");
   assert.equal(preview(filled({ sizes: [{ ...filled().sizes[0], weight: "" }] }), sell).reason, "Chưa nhập trọng lượng");
   assert.equal(preview(filled({ sizes: [{ ...filled().sizes[0], labour: "" }] }), sell).reason, "Chưa nhập tiền công");

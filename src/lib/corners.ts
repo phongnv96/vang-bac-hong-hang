@@ -199,16 +199,3 @@ export function savings(board: PriceRow[]): { buy: number | null; sell: number |
   const row = board.find(({ name }) => name === MATERIALS["nhan-tron"]);
   return { buy: parseVNDToNumber(row?.buy ?? "") || null, sell: parseVNDToNumber(row?.sell ?? "") || null };
 }
-
-/** A featured piece to show what a price is made of, in a size in stock whose gold and labour are known today. */
-export function takenApart(products: PublicProduct[]) {
-  for (const product of products) {
-    if (!product.featured) continue;
-    for (const size of product.sizes) {
-      if (size.inStock && size.weight !== null && size.price.kind === "weight") {
-        return { product, size: { ...size, weight: size.weight, price: size.price } };
-      }
-    }
-  }
-  return null;
-}

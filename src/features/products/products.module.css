@@ -377,37 +377,26 @@
 
 /* The account book's paper: here too the shop writes down how it counts */
 .sheet {
-  width: 100%;
-  border-collapse: separate; /* or the paper has no margin */
-  border-spacing: 0;
-  padding: 0.5rem 1.5rem 1.25rem;
+  padding: 1rem 1.5rem 1.25rem;
   background: linear-gradient(180deg, #fdf3dd, #f3e0b8);
   color: #3b0c18;
-  font-variant-numeric: tabular-nums lining-nums;
 }
 
-.sheet th,
-.sheet td {
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #a97a35;
-  font-size: 1.0625rem;
-}
-
-.sheet th {
-  padding-right: 1rem;
-  text-align: left;
-  font-weight: 500;
-}
-
-.sheet td {
-  text-align: right;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.sheet tr:last-child > * {
-  border-bottom: 4px double #a97a35;
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
   font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  font-variant-numeric: lining-nums;
+}
+
+.sum + p {
+  margin-top: 0.625rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #a97a35;
+  line-height: 1.5;
 }
 
 .sheetNote {
