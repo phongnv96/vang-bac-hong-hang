@@ -1,0 +1,125 @@
+.heading {
+  --enamel: #fff3e8;
+  --rim: #e6b450;
+  --initial: #e6b450;
+  --side: #b57f2d;
+  --side-deep: #7d4f17;
+  --cast: #0000008c;
+  --stone: #fffaf0;
+  --cut: #a97a35;
+}
+
+.onGold {
+  --enamel: #4a0d1c;
+  --rim: #7d4f17;
+  --initial: #8a1f36;
+  --side: #f7e2ae;
+  --side-deep: #c9953f;
+  --cast: #7a4a1459;
+  --stone: #fffaf0;
+  --cut: #8a5a1c;
+}
+
+.title {
+  font-size: clamp(2.625rem, 5vw, 4.75rem);
+  line-height: 1.22;
+  text-wrap: balance;
+  color: var(--enamel);
+  /* The side of the casting, then its shadow on the cloth */
+  text-shadow:
+    0 0.012em 0 var(--side),
+    0.004em 0.024em 0 var(--side-deep),
+    0.02em 0.07em 0.06em var(--cast);
+}
+
+/* The initial is gold and larger, as at the head of a written page */
+.title::first-letter {
+  font-size: 1.3em;
+  line-height: 1;
+  color: var(--initial);
+}
+
+.flourish {
+  --nib: 2.2px;
+  display: block;
+  width: min(26rem, 100%);
+  margin-top: 0.5rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  view-timeline-name: --flourish;
+}
+
+.stone {
+  overflow: visible;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.girdle {
+  fill: var(--stone);
+  stroke: var(--rim);
+  stroke-width: 2.4;
+  paint-order: stroke;
+}
+
+.table {
+  fill: #fff;
+}
+
+.facets {
+  fill: none;
+  stroke: var(--cut);
+  stroke-width: 0.9;
+  opacity: 0.75;
+}
+
+/* Follows the scroll and ends well before the heading is read. Without support everything simply stands there. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .title {
+      animation: emerge linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+    .stroke {
+      animation: draw linear backwards;
+      animation-timeline: --flourish;
+      animation-range: entry 40% cover 30%;
+    }
+    .stone {
+      animation: set linear backwards;
+      animation-timeline: --flourish;
+      animation-range: cover 18% cover 30%;
+    }
+  }
+}
+
+@keyframes emerge {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+
+/* The dash lives in the keyframes only: left on, it frays the finished line */
+@keyframes draw {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes set {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-135deg);
+  }
+}

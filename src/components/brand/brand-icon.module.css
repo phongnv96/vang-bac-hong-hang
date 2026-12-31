@@ -1,0 +1,106 @@
+.icon {
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  --nib: 1.4px;
+  stroke-width: var(--icon-line, 1.2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon g {
+  transform-box: view-box;
+}
+
+.light {
+  stroke: var(--icon-light, currentColor);
+}
+
+.spark {
+  stroke: var(--icon-light, currentColor);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The line is drawn once… */
+  .icon[data-drawn] :is(path, ellipse) {
+    animation: draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  }
+
+  /* …then the piece does what it is for, and again on hover of its row or link.
+     The names stay out of variables: CSS modules rename keyframes, but not inside a variable. */
+  .icon[data-drawn] :is(.rise, .left, .right, .swing, .turn, .strike, .stamp, .weigh, .shake, .dots, .drop, .spark) {
+    animation-duration: var(--time, 1s);
+    animation-delay: 1s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    animation-fill-mode: backwards;
+  }
+  .icon[data-drawn] .rise { animation-name: rise; }
+  .icon[data-drawn] .left { animation-name: from-left; }
+  .icon[data-drawn] .right { animation-name: from-right; }
+  .icon[data-drawn] .swing { animation-name: swing; }
+  .icon[data-drawn] .turn { animation-name: turn; }
+  .icon[data-drawn] .strike { animation-name: strike; }
+  .icon[data-drawn] .stamp { animation-name: stamp; }
+  .icon[data-drawn] .weigh { animation-name: weigh; }
+  .icon[data-drawn] .shake { animation-name: shake; }
+  .icon[data-drawn] .dots { animation-name: dots; }
+  .icon[data-drawn] .drop { animation-name: drop; }
+  .icon[data-drawn] .spark { animation-name: spark; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .rise { animation-name: rise-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .left { animation-name: from-left-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .right { animation-name: from-right-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .swing { animation-name: swing-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .turn { animation-name: turn-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .strike { animation-name: strike-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .stamp { animation-name: stamp-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .weigh { animation-name: weigh-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .shake { animation-name: shake-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .dots { animation-name: dots-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .drop { animation-name: drop-again; animation-delay: 0s; }
+  .icon[data-drawn]:is(:is(a, button, [data-icon-host]):hover *) .spark { animation-name: spark-again; animation-delay: 0s; }
+  [data-icon-host]:hover .icon .climb,
+  a:hover .icon .climb {
+    animation: draw-again 0.9s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+}
+
+.swing { --time: 1.6s; transform-origin: 24px 29.5px; }
+.turn { --time: 1.4s; transform-origin: 24px 24px; }
+.strike { --time: 1.1s; transform-origin: 42px 7px; }
+.stamp { --time: 0.7s; transform-origin: 32.5px 33.5px; }
+.weigh { --time: 2s; transform-origin: 24px 12px; }
+.shake { --time: 0.9s; transform-origin: 24px 24px; }
+.dots { --time: 0.9s; }
+.drop { --time: 0.7s; }
+.spark { transform-box: fill-box; transform-origin: center; }
+
+/* The dash lives in the keyframes only: left on, it frays the finished line */
+@keyframes draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes draw-again { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+
+/* The hover run needs a name of its own, or the browser sees the same animation and does not start it */
+@keyframes rise { 40% { transform: translateY(-3px); } }
+@keyframes rise-again { 40% { transform: translateY(-3px); } }
+@keyframes from-left { 0% { transform: translateX(0); } 40% { transform: translateX(-4px); } }
+@keyframes from-left-again { 40% { transform: translateX(-4px); } }
+@keyframes from-right { 0% { transform: translateX(0); } 40% { transform: translateX(4px); } }
+@keyframes from-right-again { 40% { transform: translateX(4px); } }
+@keyframes swing { 20% { transform: rotate(16deg); } 45% { transform: rotate(-11deg); } 70% { transform: rotate(6deg); } }
+@keyframes swing-again { 20% { transform: rotate(16deg); } 45% { transform: rotate(-11deg); } 70% { transform: rotate(6deg); } }
+@keyframes turn { to { transform: rotate(90deg); } }
+@keyframes turn-again { to { transform: rotate(90deg); } }
+@keyframes strike { 25%, 65% { transform: rotate(24deg); } 45%, 85% { transform: rotate(-7deg); } }
+@keyframes strike-again { 25%, 65% { transform: rotate(24deg); } 45%, 85% { transform: rotate(-7deg); } }
+@keyframes stamp { 45% { transform: scale(1.5); } 70% { transform: scale(0.9); } }
+@keyframes stamp-again { 45% { transform: scale(1.5); } 70% { transform: scale(0.9); } }
+@keyframes weigh { 25% { transform: rotate(9deg); } 55% { transform: rotate(-6deg); } 80% { transform: rotate(2deg); } }
+@keyframes weigh-again { 25% { transform: rotate(9deg); } 55% { transform: rotate(-6deg); } 80% { transform: rotate(2deg); } }
+@keyframes shake { 20%, 60% { transform: rotate(-9deg); } 40%, 80% { transform: rotate(9deg); } }
+@keyframes shake-again { 20%, 60% { transform: rotate(-9deg); } 40%, 80% { transform: rotate(9deg); } }
+@keyframes dots { 30% { transform: translateY(-3px); } 60% { transform: translateY(1.5px); } }
+@keyframes dots-again { 30% { transform: translateY(-3px); } 60% { transform: translateY(1.5px); } }
+@keyframes drop { 40% { transform: translateY(-5px); } }
+@keyframes drop-again { 40% { transform: translateY(-5px); } }
+@keyframes spark { 0% { transform: scale(0); } 50% { transform: scale(1.5) rotate(45deg); } }
+@keyframes spark-again { 50% { transform: scale(1.6) rotate(90deg); } }

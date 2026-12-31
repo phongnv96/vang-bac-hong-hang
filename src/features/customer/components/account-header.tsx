@@ -34,7 +34,7 @@ export function AccountHeader({
             />
           ) : null}
           <div className="min-w-0">
-            <p className="text-base font-semibold text-foreground font-serif truncate">
+            <p className="text-base font-semibold text-foreground truncate">
               {profile.display_name || "Khách hàng"}
             </p>
             <p className="text-sm text-muted-foreground truncate">

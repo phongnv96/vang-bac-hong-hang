@@ -1,40 +1,28 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Montserrat, Roboto_Condensed, Playfair_Display } from "next/font/google";
+import { EB_Garamond, Great_Vibes } from "next/font/google";
 import "./globals.css";
 
 /* ──────────────────────────────────────────────
    Font Configuration (self-hosted via next/font)
    ────────────────────────────────────────────── */
 
-/** Playfair Display — for Price Board Titles */
-const playfair = Playfair_Display({
+/** The hand of the shop: its name, headings and accents, through the class `heading`. */
+const vibes = Great_Vibes({
   subsets: ["latin", "vietnamese"],
-  weight: ["700", "900"],
-  variable: "--font-playfair",
+  weight: "400",
+  variable: "--font-hand",
   display: "swap",
 });
 
-/** Display / Heading font — serif, luxury feel */
-const cormorant = Cormorant_Garamond({
+/**
+ * Everything that has to be read quickly: prices, menus, buttons, text, forms. The italic, because it has the slant and
+ * the thick and thin of the script, with letters and figures that stand apart.
+ * The TV board has faces of its own, see app/bang-gia-vang/layout.tsx
+ */
+const garamond = EB_Garamond({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-heading",
-  display: "swap",
-});
-
-/** Body font — sans-serif, modern and elegant */
-const montserrat = Montserrat({
-  subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "600", "700"],
+  style: "italic",
   variable: "--font-body",
-  display: "swap",
-});
-
-/** Price Board font — technical, condensed */
-const robotoCondensed = Roboto_Condensed({
-  subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "700"],
-  variable: "--font-roboto-condensed",
   display: "swap",
 });
 
@@ -78,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi" className={`${cormorant.variable} ${montserrat.variable} ${robotoCondensed.variable} ${playfair.variable} dark`}>
+    <html lang="vi" className={`${vibes.variable} ${garamond.variable} dark`}>
       <body className="font-sans antialiased">
         {children}
       </body>

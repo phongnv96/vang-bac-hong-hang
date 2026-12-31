@@ -24,8 +24,8 @@ export function ReviewSection() {
   return (
     <div className="mt-20 pt-16 border-t border-primary/10">
       <div className="text-center max-w-2xl mx-auto mb-16">
-        <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-6">
-          Khách Hàng Đánh Giá
+        <h2 className="heading text-5xl md:text-7xl text-foreground mb-6">
+          Khách hàng đánh giá
         </h2>
         <p className="text-muted-foreground font-light">
           Những trải nghiệm và sự hài lòng của quý khách hàng chính là thước đo giá trị chân thực nhất cho chất lượng sản phẩm và dịch vụ của chúng tôi.

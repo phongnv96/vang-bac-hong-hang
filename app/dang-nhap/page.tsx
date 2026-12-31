@@ -23,7 +23,7 @@ export default function LoginPage() {
   if (checking) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-theme">
-        <div className="animate-pulse text-primary font-serif text-2xl">Đang tải...</div>
+        <div className="animate-pulse text-primary text-2xl">Đang tải...</div>
       </div>
     );
   }
@@ -33,7 +33,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-8">
         {/* Header */}
         <div className="text-center space-y-3">
-          <h1 className="text-primary font-serif text-4xl font-bold tracking-wide">
+          <h1 className="heading text-primary text-5xl sm:text-6xl sm:whitespace-nowrap sm:-mx-12">
             Vàng Bạc Hồng Hằng
           </h1>
           <p className="text-muted-foreground text-sm">
@@ -43,7 +43,7 @@ export default function LoginPage() {
 
         {/* Login Card */}
         <div className="bg-card border border-border rounded-lg p-8 space-y-6 shadow-xl shadow-black/30">
-          <h2 className="text-card-foreground text-center text-lg font-medium">
+          <h2 className="heading text-card-foreground text-center text-4xl">
             Đăng nhập
           </h2>
 

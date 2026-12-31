@@ -75,7 +75,7 @@ export function ProductDetailContainer({ id }: { id: string }) {
               </Badge>
             </div>
             
-            <h1 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-4">
+            <h1 className="heading text-5xl md:text-6xl leading-tight text-foreground mb-4">
               {MOCK_PRODUCT.name}
             </h1>
             
@@ -108,7 +108,7 @@ export function ProductDetailContainer({ id }: { id: string }) {
             </div>
 
             <div className="mb-8">
-              <h3 className="font-serif text-xl font-semibold mb-3">Mô tả sản phẩm</h3>
+              <h3 className="heading text-3xl mb-3">Mô tả sản phẩm</h3>
               <p className="text-muted-foreground font-light text-sm leading-relaxed whitespace-pre-wrap">
                 {MOCK_PRODUCT.description}
               </p>
