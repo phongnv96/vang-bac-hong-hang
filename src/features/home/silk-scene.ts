@@ -8,14 +8,15 @@ const FRAGMENT = /* glsl */ `
   uniform float time;
 
   float folds(vec2 p) {
-    float t = time * 0.06;
+    float t = time * 0.11;
     // Each layer bends the next, as cloth pulled from one corner does
     p += 0.35 * vec2(sin(p.y * 1.3 + t * 1.7), cos(p.x * 1.1 - t));
     p += 0.18 * vec2(sin(p.y * 2.7 - t * 1.3), cos(p.x * 2.3 + t * 1.9));
     float along = p.x * 0.75 + p.y * 1.25;
     float h = sin(along * 1.5 + t * 2.0) * 0.5;
-    h += sin(along * 3.4 + sin(p.x * 1.2) - t) * 0.1;
-    h += sin((p.x * 1.6 - p.y * 0.5) * 1.4 + t * 1.5) * 0.14;
+    h += sin(along * 3.6 + sin(p.x * 1.4) * 1.3 - t) * 0.2;
+    h += sin((p.x * 1.6 - p.y * 0.5) * 1.4 + t * 1.5) * 0.18;
+    h += sin(along * 7.5 + sin(p.y * 2.1 + t) * 1.6) * 0.045;
     return h;
   }
 
@@ -25,18 +26,18 @@ const FRAGMENT = /* glsl */ `
     float e = 0.012;
     float h = folds(p);
     vec2 slope = vec2(folds(p + vec2(e, 0.0)) - h, folds(p + vec2(0.0, e)) - h) / e;
-    vec3 n = normalize(vec3(-slope * 0.42, 1.0));
 
-    vec3 toLight = normalize(vec3(light - p * 0.35, 0.9));
-    float diffuse = max(dot(n, toLight), 0.0);
-    float shine = pow(max(dot(n, normalize(toLight + vec3(0.0, 0.0, 1.0))), 0.0), 26.0);
-    float hollow = smoothstep(-0.75, 0.55, h);
-
-    vec3 color = mix(vec3(0.15, 0.025, 0.055), vec3(0.26, 0.04, 0.09), diffuse * diffuse * hollow);
-    color += vec3(0.12, 0.03, 0.045) * shine * hollow;
+    // Light falls across the cloth: one side of a fold is lit, the other lies in shade, satin shines just below the ridge
+    float facing = dot(slope, normalize(light + vec2(0.0, 0.25)));
+    float lit = smoothstep(-1.9, 1.9, facing);
+    float shine = exp(-pow((facing - 0.85) / 0.5, 2.0));
+    vec3 color = mix(vec3(0.085, 0.012, 0.03), vec3(0.3, 0.04, 0.095), lit);
+    color += vec3(0.2, 0.05, 0.075) * shine * (0.65 + 0.35 * h);
 
     // Quiet under the header and the line of text at the bottom
-    color *= mix(0.6, 1.0, smoothstep(0.0, 0.42, uv.y) * smoothstep(1.05, 0.72, uv.y));
+    color *= mix(0.55, 1.0, smoothstep(0.0, 0.4, uv.y) * smoothstep(1.05, 0.78, uv.y));
+    // And behind the name, which has to stand out from the folds
+    color *= 1.0 - 0.42 * exp(-dot((uv - vec2(0.5, 0.3)) * vec2(2.2, 4.2), (uv - vec2(0.5, 0.3)) * vec2(2.2, 4.2)));
     // A little grain, or the dark parts show bands
     color += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.012;
     gl_FragColor = vec4(color, 1.0);

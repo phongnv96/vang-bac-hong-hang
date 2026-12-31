@@ -2,6 +2,7 @@ import {
   ACESFilmicToneMapping,
   BackSide,
   BufferAttribute,
+  CanvasTexture,
   Color,
   CylinderGeometry,
   Group,
@@ -18,12 +19,15 @@ import {
   PMREMGenerator,
   Quaternion,
   Scene,
+  RepeatWrapping,
   SphereGeometry,
+  SRGBColorSpace,
   TorusGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
+import { GLYPHS } from "@/components/brand/name-glyphs";
 import { createNecklace } from "./name-necklace";
 
 const { clamp, lerp, smootherstep } = MathUtils;
@@ -79,6 +83,38 @@ const makeGold = () => new MeshStandardMaterial({ color: 0xffd078, metalness: 1,
 const makeStone = () =>
   new MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.03, flatShading: true, envMapIntensity: 2.4 });
 
+/** The shop's name as engraved inside a wedding band, three times around so that one is always in sight. */
+function engraving(): CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 4096;
+  canvas.height = Math.round((canvas.width * HALF_WIDTH * 1.88) / (Math.PI * 2 * INNER));
+  const pen = canvas.getContext("2d")!;
+  pen.fillStyle = "#fff";
+  pen.fillRect(0, 0, canvas.width, canvas.height);
+  pen.fillStyle = "#4a1f06";
+  const letters = [..."Hồng Hằng"];
+  const width = (letter: string) => GLYPHS[letter]?.advance ?? 150;
+  const length = letters.reduce((sum, letter) => sum + width(letter), 0);
+  const scale = (canvas.height * 0.68) / 980; // of the height of an H with its swash
+  for (let copy = 0; copy < 3; copy++) {
+    let x = ((copy + 0.5) / 3) * canvas.width - (length * scale) / 2;
+    for (const letter of letters) {
+      if (GLYPHS[letter]) {
+        pen.setTransform(scale, 0, 0, -scale, x, canvas.height * 0.68);
+        pen.fill(new Path2D(GLYPHS[letter].path));
+      }
+      x += width(letter) * scale;
+    }
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  // Seen from within, a cylinder shows its texture mirrored
+  texture.wrapS = RepeatWrapping;
+  texture.repeat.x = -1;
+  return texture;
+}
+
 function buildRing(gold: MeshStandardMaterial): Group {
   const profile: Vector2[] = [];
   const steps = 28;
@@ -97,6 +133,9 @@ function buildRing(gold: MeshStandardMaterial): Group {
   const inside = gold.clone();
   inside.side = BackSide;
   inside.roughness = 0.16;
+  inside.map = engraving();
+  inside.bumpMap = inside.map;
+  inside.bumpScale = 1.2;
   ring.add(new Mesh(new CylinderGeometry(INNER, INNER, HALF_WIDTH * 1.88, 180, 1, true), inside));
   return ring;
 }
@@ -230,6 +269,7 @@ export function createRingScene(canvas: HTMLCanvasElement, name: HTMLElement): R
       pair.traverse((node) => {
         if (node instanceof Mesh) {
           node.geometry.dispose();
+          node.material.map?.dispose();
           node.material.dispose();
         }
       });
