@@ -1,62 +1,32 @@
 /**
- * Customer API client — calls Next.js API proxy (no direct backend exposure).
- * All requests go through /api/customer-auth/proxy which reads
- * the httpOnly cookie and forwards to the FastAPI backend.
+ * Customer API client. The session is in an httpOnly cookie, so the server knows whose data it is.
  */
 
-async function proxyFetch<T>(
-  path: string,
-  options: {
-    method?: string;
-    body?: unknown;
-    params?: Record<string, string>;
-  } = {}
-): Promise<T> {
-  const qs = new URLSearchParams({ path });
-  if (options.params) {
-    Object.entries(options.params).forEach(([k, v]) => {
-      if (v) qs.set(k, v);
-    });
-  }
-
-  const fetchOptions: RequestInit = {
-    method: options.method || "GET",
+async function customerFetch<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const res = await fetch(`/api/customer${path}`, {
+    method,
     headers: { "Content-Type": "application/json" },
-    credentials: "same-origin", // send cookies
-  };
+    body: JSON.stringify(body),
+  });
+  if (res.ok) return res.json();
 
-  if (options.body && (options.method === "POST" || options.method === "PUT")) {
-    fetchOptions.body = JSON.stringify(options.body);
+  if (res.status === 401 && path !== "/login") {
+    // The session is over: without its cookies the login page opens
+    await logout();
+    window.location.href = "/dang-nhap";
   }
-
-  const res = await fetch(`/api/customer-auth/proxy?${qs.toString()}`, fetchOptions);
-
-  if (!res.ok) {
-    const errorBody = await res.json().catch(() => ({}));
-    const message = errorBody?.error?.message || errorBody?.error || res.statusText;
-    throw new Error(message);
-  }
-
-  if (res.status === 204) {
-    return undefined as unknown as T;
-  }
-
-  const json = await res.json();
-  // unwrap success envelope
-  return json.data ?? json;
+  const data = await res.json().catch(() => ({}));
+  throw new Error(data.error || "Lỗi máy chủ, vui lòng thử lại sau");
 }
 
-// --- Profile ---
+// --- Account ---
 
-export async function getCustomerProfile() {
-  return proxyFetch<CustomerProfile>("/customer-auth/me");
+export async function loginWithGoogle(credential: string) {
+  return customerFetch<unknown>("/login", "POST", { credential });
 }
 
 export async function updateCustomerPhone(phone: string) {
-  return proxyFetch<CustomerProfile>("/customer-auth/phone", {
-    method: "PUT",
-    body: { phone },
-  });
+  return customerFetch<unknown>("/phone", "PUT", { phone });
 }
 
 // --- Prices ---
@@ -74,76 +44,38 @@ export async function getLatestPrices() {
 // --- Transactions ---
 
 export async function getPortfolio() {
-  return proxyFetch<PortfolioSummary>("/customer-transactions/portfolio");
+  return customerFetch<PortfolioSummary>("/portfolio");
 }
 
-export async function getSoldSummary(
-  params: { group_by?: string; date_from?: string; date_to?: string } = {}
-) {
-  return proxyFetch<SoldSummaryResponse>("/customer-transactions/sold-summary", {
-    params: params as Record<string, string>,
-  });
-}
-
-export async function getSoldItems(
-  params: { date_from?: string; date_to?: string } = {}
-) {
-  return proxyFetch<SoldItemDetail[]>(
-    "/customer-transactions/sold-items",
-    { params: params as Record<string, string> }
+export async function getSold(params: { group_by: string; date_from: string; date_to: string }) {
+  return customerFetch<{ summary: SoldSummaryResponse; items: SoldItemDetail[] }>(
+    `/sold?${new URLSearchParams(params)}`
   );
 }
 
-export async function listTransactions(
-  params: { type?: string; date_from?: string; date_to?: string; skip?: string; limit?: string } = {}
-) {
-  return proxyFetch<{ items: Transaction[]; meta: { skip: number; limit: number; total: number } }>(
-    "/customer-transactions/",
-    { params: params as Record<string, string> }
-  );
+export async function listTransactions() {
+  return customerFetch<{ items: Transaction[] }>("/transactions");
 }
 
 export async function createTransaction(data: TransactionInput) {
-  return proxyFetch<Transaction>("/customer-transactions/", {
-    method: "POST",
-    body: data,
-  });
+  return customerFetch<unknown>("/transactions", "POST", data);
 }
 
-export async function updateTransaction(txId: string, data: Partial<TransactionInput>) {
-  return proxyFetch<Transaction>(`/customer-transactions/${txId}`, {
-    method: "PUT",
-    body: data,
-  });
+export async function updateTransaction(txId: string, data: TransactionInput) {
+  return customerFetch<unknown>(`/transactions/${txId}`, "PUT", data);
 }
 
 export async function deleteTransaction(txId: string) {
-  return proxyFetch<void>(`/customer-transactions/${txId}`, {
-    method: "DELETE",
-  });
+  return customerFetch<unknown>(`/transactions/${txId}`, "DELETE");
 }
 
 // --- Logout ---
 
 export async function logout() {
-  await fetch("/api/customer-auth/logout", {
-    method: "POST",
-    credentials: "same-origin",
-  });
+  await fetch("/api/customer/logout", { method: "POST" });
 }
 
 // --- Types ---
-
-export interface CustomerProfile {
-  id: string;
-  phone: string | null;
-  display_name: string | null;
-  email: string | null;
-  avatar_url: string | null;
-  phone_verified: boolean;
-  created_at: string | null;
-  updated_at: string | null;
-}
 
 export interface PortfolioItem {
   gold_type: string;

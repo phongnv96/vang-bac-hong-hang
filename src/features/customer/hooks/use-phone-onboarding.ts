@@ -29,7 +29,6 @@ export function usePhoneOnboarding(
         const updated: ProfileInfo = {
           ...profile,
           phone: phoneInput,
-          phone_verified: true,
           needs_phone: false,
         };
         writeProfileCookie(updated);

@@ -23,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ export function CustomerAccountPage() {
     transactions,
     availableGoldTypes,
     dataLoading,
+    loadError,
     loadData,
     setDataLoading,
   } = useAccountDashboardData(soldGroupBy, dateFrom, dateTo);
@@ -138,6 +140,8 @@ export function CustomerAccountPage() {
           <TabsContent value="portfolio" className="mt-0 outline-none">
             {dataLoading ? (
               <DashboardTabSkeleton />
+            ) : loadError ? (
+              <LoadError message={loadError} onRetry={loadData} />
             ) : (
               <PortfolioTab
                 portfolio={portfolio}
@@ -151,6 +155,8 @@ export function CustomerAccountPage() {
           <TabsContent value="sold" className="mt-0 outline-none">
             {dataLoading ? (
               <DashboardTabSkeleton />
+            ) : loadError ? (
+              <LoadError message={loadError} onRetry={loadData} />
             ) : (
               <SoldTab
                 soldSummary={soldSummary}
@@ -166,6 +172,17 @@ export function CustomerAccountPage() {
           </TabsContent>
         </Tabs>
       </main>
+    </div>
+  );
+}
+
+function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="space-y-4 py-12 text-center" role="alert">
+      <p>{message}</p>
+      <Button variant="outline" onClick={onRetry}>
+        Thử lại
+      </Button>
     </div>
   );
 }

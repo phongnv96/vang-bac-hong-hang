@@ -52,21 +52,6 @@ INSERT INTO admins (username, password)
 VALUES ('phongnv', 'honghang@2026');
 
 -- =============================================
--- Row Level Security (RLS) — cho phép public đọc/ghi
--- =============================================
-ALTER TABLE gold_prices ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow all" ON gold_prices FOR ALL USING (true) WITH CHECK (true);
-
-ALTER TABLE gold_price_snapshots ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow all" ON gold_price_snapshots FOR ALL USING (true) WITH CHECK (true);
-
-ALTER TABLE tv_display_settings ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow all" ON tv_display_settings FOR ALL USING (true) WITH CHECK (true);
-
-ALTER TABLE admins ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow all" ON admins FOR ALL USING (true) WITH CHECK (true);
-
--- =============================================
 -- Bảng danh mục sản phẩm (Categories)
 -- =============================================
 CREATE TABLE categories (
@@ -132,20 +117,26 @@ CREATE TABLE reviews (
 );
 
 -- =============================================
--- RLS (Row Level Security) cho các bảng mới
--- (Thiết lập tạm thời Allow All để phát triển nhanh)
+-- Khách hàng đăng nhập (tài khoản nằm trong cores)
 -- =============================================
-ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow all on categories" ON categories FOR ALL USING (true) WITH CHECK (true);
+CREATE TABLE customers (
+  id         TEXT PRIMARY KEY, -- id người dùng do cores cấp
+  phone      TEXT,             -- khách tự khai, CHƯA xác minh: không dùng để tự gắn giao dịch của cửa hàng
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
-ALTER TABLE products ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow all on products" ON products FOR ALL USING (true) WITH CHECK (true);
+CREATE TABLE customer_transactions (
+  id               UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  customer_id      TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  type             TEXT NOT NULL CHECK (type IN ('buy', 'sell')),
+  gold_type        TEXT NOT NULL,
+  quantity         NUMERIC(12, 2) NOT NULL CHECK (quantity > 0),
+  unit_price       BIGINT NOT NULL CHECK (unit_price > 0),
+  transaction_date DATE NOT NULL,
+  source           TEXT NOT NULL DEFAULT 'self' CHECK (source IN ('store', 'self')),
+  notes            TEXT,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
-ALTER TABLE product_images ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow all on product_images" ON product_images FOR ALL USING (true) WITH CHECK (true);
-
-ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow all on orders" ON orders FOR ALL USING (true) WITH CHECK (true);
-
-ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow all on reviews" ON reviews FOR ALL USING (true) WITH CHECK (true);
+CREATE INDEX idx_customer_transactions_customer ON customer_transactions (customer_id, transaction_date);

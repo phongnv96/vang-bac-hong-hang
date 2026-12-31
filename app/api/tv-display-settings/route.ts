@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/db";
 import { fetchTvDisplaySettings, normalizeTvDisplaySettings } from "@/lib/tv-display";
 
 const patchSchema = z.object({
@@ -43,21 +43,22 @@ export async function POST(request: Request) {
       slide_interval_sec: next.slide_interval_sec,
     });
 
-    const { error } = await supabase.from("tv_display_settings").upsert(
-      {
-        id: "default",
-        chart_days: normalized.chart_days,
-        chart_row_index: normalized.chart_row_index,
-        chart_field: normalized.chart_field,
-        slide_interval_sec: normalized.slide_interval_sec,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "id" }
+    await db.query(
+      `INSERT INTO tv_display_settings (id, chart_days, chart_row_index, chart_field, slide_interval_sec)
+       VALUES ('default', $1, $2, $3, $4)
+       ON CONFLICT (id) DO UPDATE SET
+         chart_days = EXCLUDED.chart_days,
+         chart_row_index = EXCLUDED.chart_row_index,
+         chart_field = EXCLUDED.chart_field,
+         slide_interval_sec = EXCLUDED.slide_interval_sec,
+         updated_at = now()`,
+      [
+        normalized.chart_days,
+        normalized.chart_row_index,
+        normalized.chart_field,
+        normalized.slide_interval_sec,
+      ]
     );
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
 
     return NextResponse.json({ success: true, settings: normalized });
   } catch (error) {

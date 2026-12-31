@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/db";
 
 // POST — kiểm tra username/password
 export async function POST(request: Request) {
@@ -11,19 +11,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Thiếu thông tin" }, { status: 400 });
     }
 
-    const { data, error } = await supabase
-      .from("admins")
-      .select("id, username")
-      .eq("username", username)
-      .eq("password", password)
-      .single();
+    const { rows } = await db.query(
+      "SELECT username FROM admins WHERE username = $1 AND password = $2",
+      [username, password]
+    );
 
-    if (error || !data) {
+    if (!rows[0]) {
       return NextResponse.json({ error: "Sai tên đăng nhập hoặc mật khẩu" }, { status: 401 });
     }
 
-    return NextResponse.json({ success: true, username: data.username });
-  } catch {
+    return NextResponse.json({ success: true, username: rows[0].username });
+  } catch (error) {
+    console.error("[POST /api/auth] Error:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

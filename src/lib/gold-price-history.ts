@@ -3,7 +3,7 @@ import { type PriceRow } from "@/types/prices";
 import { calendarDateKeyFromDate, getCalendarDateString } from "@/lib/prices-date";
 
 export interface SnapshotRow {
-  recorded_at: string;
+  recorded_at: Date;
   prices: unknown;
 }
 

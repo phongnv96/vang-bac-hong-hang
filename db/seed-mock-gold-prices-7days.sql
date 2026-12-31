@@ -2,7 +2,7 @@
 -- Mock giá vàng 7 ngày gần nhất (CURRENT_DATE − 6 … CURRENT_DATE)
 -- Khoảng 16–19 triệu (mua/bán), cùng cấu trúc JSON với app (DEFAULT_PRICES)
 --
--- Chạy trong Supabase → SQL Editor (hoặc psql). Có thể chạy lại: ghi đè theo ngày.
+-- Chạy bằng psql (xem README). Có thể chạy lại: ghi đè theo ngày.
 -- =============================================================================
 
 INSERT INTO gold_prices (date, prices, updated_at)

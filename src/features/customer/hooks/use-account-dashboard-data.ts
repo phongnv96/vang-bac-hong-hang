@@ -3,8 +3,7 @@
 import { useCallback, useState } from "react";
 import {
   getPortfolio,
-  getSoldSummary,
-  getSoldItems,
+  getSold,
   listTransactions,
   getLatestPrices,
   type PortfolioSummary,
@@ -28,31 +27,27 @@ export function useAccountDashboardData(
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [availableGoldTypes, setAvailableGoldTypes] = useState<string[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const loadData = useCallback(async () => {
     setDataLoading(true);
+    setLoadError("");
     try {
-      const soldParams =
-        soldGroupBy === "custom" && (dateFrom || dateTo)
-          ? {
-              date_from: dateFrom || undefined,
-              date_to: dateTo || undefined,
-            }
-          : {};
-      const [p, s, soldItemsRes, t, pricesRes] = await Promise.all([
+      const custom = soldGroupBy === "custom";
+      const [p, sold, t, pricesRes] = await Promise.all([
         getPortfolio(),
-        getSoldSummary({
-          group_by: soldGroupBy === "custom" ? "monthly" : soldGroupBy,
-          ...soldParams,
+        getSold({
+          group_by: soldGroupBy,
+          date_from: custom ? dateFrom : "",
+          date_to: custom ? dateTo : "",
         }),
-        getSoldItems(soldParams),
-        listTransactions({ limit: "50" }),
+        listTransactions(),
         getLatestPrices(),
       ]);
       setPortfolio(p);
-      setSoldSummary(s);
-      setSoldItems(soldItemsRes ?? []);
-      setTransactions(t?.items ?? []);
+      setSoldSummary(sold.summary);
+      setSoldItems(sold.items);
+      setTransactions(t.items);
       if (pricesRes?.prices) {
         setAvailableGoldTypes(
           pricesRes.prices
@@ -66,7 +61,7 @@ export function useAccountDashboardData(
         );
       }
     } catch (err) {
-      console.error("Failed to load data:", err);
+      setLoadError(err instanceof Error ? err.message : "Không tải được dữ liệu");
     } finally {
       setDataLoading(false);
     }
@@ -79,6 +74,7 @@ export function useAccountDashboardData(
     transactions,
     availableGoldTypes,
     dataLoading,
+    loadError,
     loadData,
     setDataLoading,
   };

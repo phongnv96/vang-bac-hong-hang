@@ -2,7 +2,38 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Start PostgreSQL (needs Docker). The schema in `db/schema.sql` is created on the first start:
+
+```bash
+docker compose up -d --wait
+```
+
+Create `.env.local`:
+
+```
+DATABASE_URL=postgresql://honghang:honghang@localhost:5433/honghang
+CORES_URL=http://localhost:8110
+CORES_KEY=<key of the app>
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=<OAuth client id of type Web>
+```
+
+Customers sign in through the [cores](https://github.com/phongnv96/cores) service, see "Accounts" in its README. Its copy
+for this app needs the same client id as `GOOGLE_CLIENT_ID`, and gives the key:
+
+```bash
+cores app set honghang --name "Vàng Bạc Hồng Hằng"
+cores key issue honghang --name web --parts accounts
+```
+
+The client id has to allow `http://localhost:3000` as a JavaScript origin. Prices and the admin page work without all this.
+
+Optional, 7 days of mock prices (overwrites the prices of those days):
+
+```bash
+docker compose exec -T db psql -U honghang honghang < db/seed-mock-gold-prices-7days.sql
+```
+
+Then run the development server:
 
 ```bash
 npm run dev

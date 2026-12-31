@@ -85,7 +85,7 @@ export function PortfolioTab({
       closeEditDialog();
       await onRefresh();
     } catch (err) {
-      console.error("Failed to update transaction:", err);
+      alert(err instanceof Error ? err.message : "Có lỗi xảy ra, vui lòng thử lại");
     } finally {
       setEditSubmitting(false);
     }
@@ -99,7 +99,7 @@ export function PortfolioTab({
       setDeleteTarget(null);
       await onRefresh();
     } catch (err) {
-      console.error("Failed to delete transaction:", err);
+      alert(err instanceof Error ? err.message : "Có lỗi xảy ra, vui lòng thử lại");
     } finally {
       setDeleteSubmitting(false);
     }
@@ -123,7 +123,7 @@ export function PortfolioTab({
       closeSellDialog();
       await onRefresh();
     } catch (err) {
-      console.error("Failed to create sell transaction:", err);
+      alert(err instanceof Error ? err.message : "Có lỗi xảy ra, vui lòng thử lại");
     } finally {
       setSellSubmitting(false);
     }

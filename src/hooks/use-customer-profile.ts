@@ -5,7 +5,6 @@ export interface CustomerProfile {
   display_name: string | null;
   avatar_url?: string | null;
   phone?: string | null;
-  phone_verified?: boolean;
 }
 
 export function useCustomerProfile() {
