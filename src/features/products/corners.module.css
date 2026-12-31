@@ -148,6 +148,11 @@
   background: radial-gradient(60% 80% at 74% 46%, var(--glow), transparent);
 }
 
+/* An empty corner goes straight on to its message */
+.head + div {
+  margin-top: 1.5rem;
+}
+
 .headQuestion {
   margin-top: 1.25rem;
   font-size: clamp(1.125rem, 1.7vw, 1.5rem);
