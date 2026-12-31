@@ -64,7 +64,7 @@ function readSize(size: SizeDraft, pricing: Pricing) {
     ...(size.id && { id: size.id, quantityWas: size.quantityWas }),
     label: size.label.trim(),
     quantity: /^\d+$/.test(size.quantity.trim()) ? Number(size.quantity) : null,
-    weight: pricing === "fixed" ? null : parseWeight(size.weight),
+    weight: parseWeight(size.weight),
     labour: pricing === "weight" ? parseMoney(size.labour) : null,
     price: pricing === "fixed" ? parseMoney(size.price) || null : null,
   };
@@ -88,7 +88,7 @@ export function toInput(
     const { quantity } = size;
     if (quantity === null) return { error: typed.quantity.trim() ? "Số lượng phải là số nguyên" : "Chưa nhập số lượng" };
     // What was typed and cannot be read is not missing, and must not disappear without a word
-    if (pricing !== "fixed" && typed.weight.trim() && size.weight === null) return { error: "Trọng lượng chỉ ghi số, ví dụ 1,5" };
+    if (typed.weight.trim() && size.weight === null) return { error: "Trọng lượng chỉ ghi số, ví dụ 1,5" };
     if (pricing === "weight" && typed.labour.trim() && size.labour === null) return { error: "Tiền công chỉ ghi số, ví dụ 300.000" };
     if (pricing === "fixed" && typed.price.trim() && size.price === null) return { error: "Giá chỉ ghi số, ví dụ 1.500.000" };
     if (pricing === "weight" && size.weight === null) return { error: "Chưa nhập trọng lượng" };

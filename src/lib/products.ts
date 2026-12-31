@@ -131,7 +131,7 @@ export async function saveProduct(input: ProductInput, editing?: string): Promis
     for (const [position, size] of input.sizes.entries()) {
       const fields = [
         productId, size.label, size.quantity,
-        input.pricing === "fixed" ? null : size.weight,
+        size.weight,
         input.pricing === "weight" ? size.labour : null,
         input.pricing === "fixed" ? size.price : null,
         position,

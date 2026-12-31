@@ -184,14 +184,13 @@ export function ProductForm({ start, collections, sell, call, onSaved, onClose }
           <legend className={several ? undefined : "sr-only"}>{several ? `Cỡ ${i + 1}` : "Số lượng và giá"}</legend>
           {several && text(`co-${i}`, "Tên cỡ", size.label, (label) => setSize(i, { label }), { placeholder: "ví dụ 12", maxLength: 40 })}
           {text(`so-luong-${i}`, "Số lượng", size.quantity, (quantity) => setSize(i, { quantity }), { inputMode: "numeric" })}
-          {draft.pricing !== "fixed" &&
-            text(
-              `nang-${i}`,
-              draft.pricing === "ask" ? "Trọng lượng (chỉ), nếu muốn ghi" : "Trọng lượng (chỉ)",
-              size.weight,
-              (weight) => setSize(i, { weight }),
-              { inputMode: "decimal", placeholder: "ví dụ 1,5" }
-            )}
+          {text(
+            `nang-${i}`,
+            draft.pricing === "weight" ? "Trọng lượng (chỉ)" : "Trọng lượng (chỉ), nếu muốn ghi",
+            size.weight,
+            (weight) => setSize(i, { weight }),
+            { inputMode: "decimal", placeholder: "ví dụ 1,5" }
+          )}
           {draft.pricing === "weight" &&
             text(`cong-${i}`, "Tiền công (đồng)", size.labour, (labour) => setSize(i, { labour: money(labour) }), {
               inputMode: "numeric",

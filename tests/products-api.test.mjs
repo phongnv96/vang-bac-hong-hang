@@ -114,6 +114,11 @@ test("a piece reads back as it was posted, and again after an edit", async () =>
   assert.equal((await fetch(BASE + input.images[0])).status, 404, "the photograph taken out is gone");
 });
 
+test("silver with a fixed price keeps its weight", async () => {
+  const id = await create({ material: "bac", pricing: "fixed", sizes: [size({ labour: null, price: 350000 })] });
+  assert.deepEqual((await read(id)).sizes.map((s) => [s.weight, s.price]), [[1.5, 350000]]);
+});
+
 test("a piece that could not be shown properly is refused", async () => {
   const many = await Promise.all(Array.from({ length: 7 }, photo));
   for (const [why, over] of Object.entries({

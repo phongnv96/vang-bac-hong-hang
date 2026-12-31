@@ -40,6 +40,13 @@ test("a number that cannot be read is called that, not missing, and never droppe
   assert.equal(error("ask", { weight: "" }), undefined);
 });
 
+test("a piece with a fixed price may say what it weighs", () => {
+  const fixed = (weight) => toInput(filled({ pricing: "fixed", sizes: [{ ...filled().sizes[0], weight, price: "1.500.000" }] }), ["/anh/a.jpg"]);
+  assert.deepEqual(fixed("1,5").input.sizes[0], { label: "", quantity: 2, weight: 1.5, labour: null, price: 1500000 });
+  assert.equal(fixed("").input.sizes[0].weight, null);
+  assert.equal(fixed("1 chỉ 5").error, "Trọng lượng chỉ ghi số, ví dụ 1,5");
+});
+
 test("every unfinished piece is kept on its own", () => {
   const store = new Map();
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
