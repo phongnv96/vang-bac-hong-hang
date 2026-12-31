@@ -8,9 +8,28 @@ before(async () => {
   admin = await signIn();
 });
 after(async () => {
+  // Only what these tests made
+  const { rows } = await db.query("SELECT id FROM products WHERE name LIKE $1", [`${MARK}%`]);
+  for (const { id } of rows) {
+    await api("PATCH", `/products/${id}`, { hidden: true });
+    await api("DELETE", `/products/${id}`);
+  }
+  for (const url of uploaded) await unlink(new URL(`..${url.replace("/anh", "/uploads")}`, import.meta.url)).catch(() => {});
   await admin.end();
   await db.end();
 });
+
+/** In the name of every piece made here. */
+const MARK = `Thử ${Date.now()}`;
+
+async function api(method, path, body, cookie = admin.cookie) {
+  const res = await fetch(`${BASE}/api/admin${path}`, {
+    method,
+    headers: { cookie, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return { status: res.status, body: await res.json().catch(() => null) };
+}
 
 const jpeg = await readFile(new URL("../public/home/nhan-vang.jpg", import.meta.url));
 
@@ -39,4 +58,101 @@ test("uploads are refused without a session, when too large, and when not a phot
 test("the photo address serves nothing but photographs", async () => {
   for (const name of ["..%2F.env.local", "x.jpg", "0b9f6a52-3c1e-4e0b-9a37-5d2f1c8e7a61.jpg"])
     assert.equal((await fetch(`${BASE}/anh/${name}`)).status, 404, name);
+});
+
+const uploaded = [];
+const photo = async () => {
+  const { url } = await (await upload(jpeg)).json();
+  uploaded.push(url);
+  return url;
+};
+const size = (over = {}) => ({ label: "", quantity: 1, weight: 1.5, labour: 300000, price: null, ...over });
+const piece = async (over = {}) => ({
+  name: `${MARK} nhẫn`, kind: "nhan", material: "nu-trang", materialNote: "", audiences: ["nu"], pricing: "weight",
+  stone: "", description: "", featured: false, collectionIds: [], images: [await photo()], sizes: [size()], ...over,
+});
+const read = async (id) => (await api("GET", "/products")).body.products.find((p) => p.id === id);
+const create = async (over) => {
+  const { status, body } = await api("POST", "/products", await piece(over));
+  assert.equal(status, 201, JSON.stringify(body));
+  return body.id;
+};
+
+test("nothing is written without a session", async () => {
+  const id = await create();
+  const before = await read(id);
+  const sizeId = before.sizes[0].id;
+  for (const [method, path, body] of [
+    ["GET", "/products"], ["POST", "/products", await piece()], ["PUT", `/products/${id}`, await piece({ name: `${MARK} khác` })],
+    ["PATCH", `/products/${id}`, { hidden: true }], ["DELETE", `/products/${id}`], ["POST", `/products/${id}/sold`, { sizeId }],
+  ]) assert.equal((await api(method, path, body, "")).status, 401, `${method} ${path}`);
+  assert.deepEqual(await read(id), before);
+});
+
+test("a piece reads back as it was posted, and again after an edit", async () => {
+  const { rows } = await db.query("SELECT id FROM collections WHERE slug = 'do-cuoi'");
+  const input = await piece({
+    images: [await photo(), await photo()], audiences: ["nam", "tre-em"], collectionIds: [rows[0].id], featured: true,
+    sizes: [size({ label: "12", quantity: 2, weight: 0.875 }), size({ label: "14", labour: 0 })],
+  });
+  const { body } = await api("POST", "/products", input);
+  const saved = await read(body.id);
+  const plain = ({ sizes, ...p }) => ({ ...p, sizes: sizes.map(({ id: _, ...s }) => s) });
+  const { id: _, code, hidden, createdAt, ...rest } = plain(saved);
+  assert.deepEqual(rest, input);
+  assert.ok(code > 0 && !hidden && Date.parse(createdAt) > Date.now() - 60_000);
+
+  const [first, second] = saved.sizes;
+  const changed = { ...input, images: [input.images[1]], sizes: [second, size({ label: "16" }), { ...first, quantity: 9 }] };
+  assert.equal((await api("PUT", `/products/${body.id}`, changed)).status, 200);
+  const after = await read(body.id);
+  assert.deepEqual(after.images, [input.images[1]]);
+  assert.deepEqual(after.sizes.map((s) => [s.label, s.quantity]), [["14", 1], ["16", 1], ["12", 9]]);
+  assert.equal(after.sizes[0].id, second.id);
+  assert.equal(after.sizes[2].id, first.id);
+  assert.equal((await fetch(BASE + input.images[0])).status, 404, "the photograph taken out is gone");
+});
+
+test("a piece that could not be shown properly is refused", async () => {
+  const many = await Promise.all(Array.from({ length: 7 }, photo));
+  for (const [why, over] of Object.entries({
+    "no photograph": { images: [] },
+    "too many photographs": { images: many },
+    "nobody it is for": { audiences: [] },
+    "no name": { name: " " },
+    "silver by weight": { material: "bac" },
+    "no labour": { sizes: [size({ labour: null })] },
+    "no weight": { sizes: [size({ weight: null })] },
+    "fixed without a price": { pricing: "fixed" },
+    "a photograph from elsewhere": { images: ["https://example.com/a.jpg"] },
+    "sizes nobody can tell apart": { sizes: [size(), size()] },
+    "stock below zero": { sizes: [size({ quantity: -1 })] },
+    "a collection that is not there": { collectionIds: ["0b9f6a52-3c1e-4e0b-9a37-5d2f1c8e7a61"] },
+  })) {
+    const { status, body } = await api("POST", "/products", await piece(over));
+    assert.equal(status, 400, why);
+    assert.ok(body.error, why);
+  }
+  const { rows } = await db.query("SELECT url FROM product_images WHERE url = ANY($1)", [many]);
+  assert.equal(rows.length, 0);
+});
+
+test("ten sales at once of the last three: three go through and the stock ends at zero", async () => {
+  const id = await create({ sizes: [size({ quantity: 3 })] });
+  const sizeId = (await read(id)).sizes[0].id;
+  const results = await Promise.all(Array.from({ length: 10 }, () => api("POST", `/products/${id}/sold`, { sizeId })));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 200, 200, ...Array(7).fill(409)]);
+  assert.equal((await read(id)).sizes[0].quantity, 0);
+});
+
+test("a piece on show cannot be deleted, a hidden one can", async () => {
+  const id = await create();
+  assert.equal((await api("DELETE", `/products/${id}`)).status, 409);
+  assert.equal((await api("PATCH", `/products/${id}`, { hidden: true })).status, 200);
+  const { images } = await read(id);
+  assert.equal((await api("DELETE", `/products/${id}`)).status, 200);
+  assert.equal(await read(id), undefined);
+  assert.equal((await fetch(BASE + images[0])).status, 404);
+  assert.equal((await api("PATCH", `/products/${id}`, { hidden: false })).status, 404);
+  assert.equal((await api("DELETE", "/products/khong-phai-uuid")).status, 404);
 });

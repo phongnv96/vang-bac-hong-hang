@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatCode, lowest, parseCode, parseMoney, parseWeight, priceOf } from "./product-pricing.ts";
+import { formatCode, lowest, parseCode, parseMoney, parseWeight, priceOf, sellPrices } from "./product-pricing.ts";
 
 const gold = { pricing: "weight", material: "nu-trang" };
 const sell = new Map([["nu-trang", 17300000]]);
@@ -51,4 +51,14 @@ test("codes", () => {
   assert.equal(formatCode(1234), "HH-1234");
   for (const text of ["HH-012", "hh-12", "HH012"]) assert.equal(parseCode(text), 12);
   for (const text of ["nhan-kim-cuong-1", "HH-0", "HH-99999999999"]) assert.equal(parseCode(text), null);
+});
+
+test("the board's selling prices by material, only those that are prices", () => {
+  const board = [
+    { name: "Nhẫn Tròn", buy: "17.000.000", sell: "17.400.000" },
+    { name: "Nữ Trang", buy: "16.800.000", sell: "" },
+    { name: "Vàng Tây 10K", buy: "", sell: "Liên hệ" },
+    { name: "Vàng lạ", buy: "", sell: "1.000.000" },
+  ];
+  assert.deepEqual([...sellPrices(board)], [["nhan-tron", 17400000]]);
 });

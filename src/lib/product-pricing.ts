@@ -1,14 +1,26 @@
-import { GOLD } from "../configs/products.ts";
+import { GOLD, MATERIALS } from "../configs/products.ts";
+import type { PriceRow } from "../types/prices";
 import type { Material, Price, Pricing, Size } from "../types/products";
+import { parseVNDToNumber } from "./utils.ts";
 
 const ASK: Price = { kind: "ask" };
 const byWeight = (material: Material) => (GOLD as readonly string[]).includes(material);
+
+/** What the shop asks per chỉ, from the rows of the price board. A price not posted is left out. */
+export function sellPrices(board: PriceRow[]): Map<Material, number> {
+  const sell = new Map<Material, number>();
+  for (const material of Object.keys(MATERIALS) as Material[]) {
+    const price = parseVNDToNumber(board.find((row) => row.name === MATERIALS[material])?.sell ?? "");
+    if (price > 0) sell.set(material, price);
+  }
+  return sell;
+}
 
 /** `sell` holds what the shop asks today per chỉ, by material. */
 export function priceOf(
   product: { pricing: Pricing; material: Material },
   size: Pick<Size, "weight" | "labour" | "price">,
-  sell: Map<string, number>
+  sell: Map<Material, number>
 ): Price {
   if (product.pricing === "fixed") return size.price ? { kind: "fixed", total: size.price } : ASK;
   const perChi = sell.get(product.material);

@@ -1,0 +1,198 @@
+import type { PoolClient } from "pg";
+import { NEW_DAYS } from "@/configs/products";
+import { AdminError } from "@/lib/admin-api";
+import { db } from "@/lib/db";
+import { removeImage } from "@/lib/image-store";
+import { getCalendarDateString } from "@/lib/prices-date";
+import { lowest, priceOf, sellPrices } from "@/lib/product-pricing";
+import type { ProductInput } from "@/lib/product-schema";
+import type { PriceRow } from "@/types/prices";
+import type { Material, Product, PublicProduct } from "@/types/products";
+
+const SELECT = `
+  SELECT p.id, p.code, p.name, p.kind, p.material, p.material_note AS "materialNote", p.audiences, p.pricing, p.stone,
+         p.description, p.featured, p.hidden, to_json(p.created_at) AS "createdAt",
+         (SELECT coalesce(json_agg(json_build_object('id', s.id, 'label', s.label, 'quantity', s.quantity,
+                   'weight', s.weight::float8, 'labour', s.labour, 'price', s.price) ORDER BY s.position), '[]')
+            FROM product_sizes s WHERE s.product_id = p.id) AS sizes,
+         (SELECT coalesce(json_agg(i.url ORDER BY i.position), '[]') FROM product_images i WHERE i.product_id = p.id) AS images,
+         (SELECT coalesce(json_agg(c.collection_id), '[]') FROM collection_products c WHERE c.product_id = p.id) AS "collectionIds"
+  FROM products p`;
+
+/** Today's, and only today's: without them a piece says to ask. */
+export async function todaySellPrices(): Promise<Map<Material, number>> {
+  const { rows } = await db.query<{ prices: PriceRow[] }>("SELECT prices FROM gold_prices WHERE date = $1", [
+    getCalendarDateString(),
+  ]);
+  return sellPrices(rows[0]?.prices ?? []);
+}
+
+/** For the owner. */
+export async function listAllProducts(): Promise<Product[]> {
+  return (await db.query<Product>(`${SELECT} ORDER BY p.created_at DESC`)).rows;
+}
+
+/** Field by field, so that nothing new on Product reaches a visitor unnoticed. */
+function toPublic(product: Product, sell: Map<Material, number>): PublicProduct {
+  const sizes = product.sizes.map((size) => ({
+    id: size.id,
+    label: size.label,
+    weight: size.weight,
+    inStock: size.quantity > 0,
+    price: priceOf(product, size, sell),
+  }));
+  return {
+    id: product.id,
+    code: product.code,
+    name: product.name,
+    kind: product.kind,
+    material: product.material,
+    materialNote: product.materialNote,
+    audiences: product.audiences,
+    stone: product.stone,
+    description: product.description,
+    featured: product.featured,
+    createdAt: product.createdAt,
+    images: product.images,
+    collectionIds: product.collectionIds,
+    sizes,
+    inStock: sizes.some((size) => size.inStock),
+    from: lowest(sizes),
+    isNew: Date.now() - Date.parse(product.createdAt) < NEW_DAYS * 24 * 60 * 60 * 1000,
+  };
+}
+
+/** For visitors. shortcut: reads every visible piece, page in SQL beyond about a thousand */
+export async function listPublicProducts(): Promise<PublicProduct[]> {
+  const [{ rows }, sell] = await Promise.all([
+    db.query<Product>(`${SELECT} WHERE NOT p.hidden ORDER BY p.created_at DESC`),
+    todaySellPrices(),
+  ]);
+  return rows.map((product) => toPublic(product, sell));
+}
+
+export async function getPublicProduct(code: number): Promise<PublicProduct | null> {
+  const [{ rows }, sell] = await Promise.all([
+    db.query<Product>(`${SELECT} WHERE NOT p.hidden AND p.code = $1`, [code]),
+    todaySellPrices(),
+  ]);
+  return rows[0] ? toPublic(rows[0], sell) : null;
+}
+
+const notFound = () => new AdminError(404, "Không tìm thấy món này");
+
+async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    if ((error as { code?: string }).code === "23503") throw new AdminError(400, "Bộ sưu tập không còn nữa, hãy chọn lại");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** A photograph that stays behind costs a little space, a failed save would cost the owner their work. */
+async function dropImages(urls: string[]): Promise<void> {
+  for (const result of await Promise.allSettled(urls.map(removeImage)))
+    if (result.status === "rejected") console.error("[products] photograph not removed:", result.reason);
+}
+
+/** Creates a piece, or with `id` replaces it. Returns its id. */
+export async function saveProduct(input: ProductInput, id?: string): Promise<string> {
+  const { productId, unused } = await inTransaction(async (client) => {
+    const values = [
+      input.name, input.kind, input.material, input.material === "khac" ? input.materialNote : "", input.audiences,
+      input.pricing, input.stone, input.description, input.featured,
+    ];
+    const { rows } = id
+      ? await client.query(
+          `UPDATE products SET name = $1, kind = $2, material = $3, material_note = $4, audiences = $5, pricing = $6,
+                  stone = $7, description = $8, featured = $9, updated_at = now() WHERE id = $10 RETURNING id`,
+          [...values, id]
+        )
+      : await client.query(
+          `INSERT INTO products (name, kind, material, material_note, audiences, pricing, stone, description, featured)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+          values
+        );
+    if (!rows[0]) throw notFound();
+    const productId: string = rows[0].id;
+
+    // Sizes keep their id, so that a sale tapped on an older screen still finds its size
+    const kept: string[] = [];
+    for (const [position, size] of input.sizes.entries()) {
+      const fields = [
+        productId, size.label, size.quantity,
+        input.pricing === "fixed" ? null : size.weight,
+        input.pricing === "weight" ? size.labour : null,
+        input.pricing === "fixed" ? size.price : null,
+        position,
+      ];
+      const updated = size.id
+        ? await client.query(
+            `UPDATE product_sizes SET label = $2, quantity = $3, weight = $4, labour = $5, price = $6, position = $7
+             WHERE product_id = $1 AND id = $8 RETURNING id`,
+            [...fields, size.id]
+          )
+        : null;
+      const row =
+        updated?.rows[0] ??
+        (
+          await client.query(
+            `INSERT INTO product_sizes (product_id, label, quantity, weight, labour, price, position)
+             VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+            fields
+          )
+        ).rows[0];
+      kept.push(row.id);
+    }
+    await client.query("DELETE FROM product_sizes WHERE product_id = $1 AND id <> ALL($2)", [productId, kept]);
+
+    const old = await client.query<{ url: string }>("DELETE FROM product_images WHERE product_id = $1 RETURNING url", [productId]);
+    await client.query(
+      "INSERT INTO product_images (product_id, url, position) SELECT $1, url, n FROM unnest($2::text[]) WITH ORDINALITY AS t(url, n)",
+      [productId, input.images]
+    );
+    await client.query("DELETE FROM collection_products WHERE product_id = $1", [productId]);
+    await client.query("INSERT INTO collection_products (collection_id, product_id) SELECT DISTINCT unnest($2::uuid[]), $1::uuid", [
+      productId,
+      input.collectionIds,
+    ]);
+    return { productId, unused: old.rows.map((row) => row.url).filter((url) => !input.images.includes(url)) };
+  });
+  await dropImages(unused);
+  return productId;
+}
+
+export async function setHidden(id: string, hidden: boolean): Promise<void> {
+  const { rowCount } = await db.query("UPDATE products SET hidden = $2, updated_at = now() WHERE id = $1", [id, hidden]);
+  if (!rowCount) throw notFound();
+}
+
+export async function deleteProduct(id: string): Promise<void> {
+  const urls = await inTransaction(async (client) => {
+    const { rows } = await client.query<{ hidden: boolean }>("SELECT hidden FROM products WHERE id = $1 FOR UPDATE", [id]);
+    if (!rows[0]) throw notFound();
+    if (!rows[0].hidden) throw new AdminError(409, "Hãy ẩn món này trước khi xóa hẳn");
+    const images = await client.query<{ url: string }>("SELECT url FROM product_images WHERE product_id = $1", [id]);
+    await client.query("DELETE FROM products WHERE id = $1", [id]);
+    return images.rows.map((row) => row.url);
+  });
+  await dropImages(urls);
+}
+
+/** One less of a size. In one statement: two taps at once cannot sell the same piece twice. */
+export async function sellOne(id: string, sizeId: string): Promise<number> {
+  const { rows } = await db.query<{ quantity: number }>(
+    "UPDATE product_sizes SET quantity = quantity - 1 WHERE id = $1 AND product_id = $2 AND quantity > 0 RETURNING quantity",
+    [sizeId, id]
+  );
+  if (!rows[0]) throw new AdminError(409, "Món này đã hết hàng");
+  return rows[0].quantity;
+}
