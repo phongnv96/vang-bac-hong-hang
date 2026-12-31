@@ -158,7 +158,7 @@ test("a piece on show cannot be deleted, a hidden one can", async () => {
 });
 
 test("what visitors are sent holds neither the stock nor hidden pieces", async () => {
-  const shown = await create({ name: `${MARK} đang bày`, sizes: [size({ quantity: 7391 })] });
+  const shown = await create({ name: `${MARK} đang bày`, sizes: [size({ quantity: 91357 })] });
   const hidden = await create({ name: `${MARK} đã giấu` });
   await api("PATCH", `/products/${hidden}`, { hidden: true });
   const code = `HH-${String((await read(shown)).code).padStart(3, "0")}`;
@@ -166,7 +166,8 @@ test("what visitors are sent holds neither the stock nor hidden pieces", async (
   for (const path of ["/san-pham", "/san-pham?loai=nhan", `/san-pham/${code}`]) {
     const html = await (await fetch(BASE + path)).text();
     assert.ok(html.includes(`${MARK} đang bày`), path);
-    for (const secret of ["7391", "quantity", "đã giấu"]) assert.ok(!html.includes(secret), `${path} holds ${secret}`);
+    // As a number of its own: any four digits turn up in some photograph's name sooner or later
+    for (const secret of [/(?<![\w-])91357(?![\w-])/, /quantity/, /đã giấu/]) assert.doesNotMatch(html, secret, path);
   }
   assert.equal((await fetch(`${BASE}/san-pham/${hiddenCode}`)).status, 404);
 });
