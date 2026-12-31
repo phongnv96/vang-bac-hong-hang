@@ -13,7 +13,7 @@ export interface TrayProps {
   pieces: {
     href: string;
     name: string;
-    image: string;
+    images: string[];
     kind: Kind;
     weight: string | null;
     from: PublicProduct["from"];
@@ -26,6 +26,7 @@ export interface TrayProps {
 /** A jeweller's tray as it is laid on the counter: many small pieces at once. Pointing at a kind leaves only its pieces lit, pointing at a piece brings up its label. */
 export function Tray({ pieces, kinds, count }: TrayProps) {
   const [lit, setLit] = useState<Kind | null>(null);
+  const [held, setHeld] = useState(""); // its photographs are only fetched once it is pointed at
 
   return (
     <section className={styles.counter} aria-label="Nhiều mẫu để chọn">
@@ -35,24 +36,40 @@ export function Tray({ pieces, kinds, count }: TrayProps) {
       </div>
 
       <div className={styles.side}>
-        <ul className={styles.tray} data-size={pieces.length} data-lit={lit ?? undefined}>
+        <ul className={styles.tray}>
           {pieces.map((piece) => (
             <li key={piece.href} data-off={(lit && piece.kind !== lit) || undefined}>
-              <Link href={piece.href} aria-label={piece.name} aria-describedby={`the-${piece.href}`}>
-                <Image src={piece.image} alt="" fill sizes="(min-width: 860px) 9rem, 24vw" />
+              <Link
+                href={piece.href}
+                aria-label={piece.name}
+                aria-describedby={`the-${piece.href}`}
+                onPointerEnter={(event) => event.pointerType === "mouse" && setHeld(piece.href)}
+                onFocus={() => setHeld(piece.href)}
+              >
+                <Image src={piece.images[0]} alt="" fill sizes="(min-width: 860px) 16vw, 32vw" />
               </Link>
               <div id={`the-${piece.href}`} className={styles.label}>
-                <p className={styles.name}>{piece.name}</p>
-                {piece.weight && <p className={styles.weight}>{piece.weight}</p>}
-                <dl>
-                  {piece.facts.map(([fact, value]) => (
-                    <div key={fact}>
-                      <dt>{fact}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <PriceText from={piece.from} />
+                <div className={styles.photos}>
+                  {held === piece.href &&
+                    piece.images.map((src) => (
+                      <span key={src}>
+                        <Image src={src} alt="" fill sizes="22rem" />
+                      </span>
+                    ))}
+                </div>
+                <div>
+                  <p className={styles.name}>{piece.name}</p>
+                  {piece.weight && <p className={styles.weight}>{piece.weight}</p>}
+                  <dl>
+                    {piece.facts.map(([fact, value]) => (
+                      <div key={fact}>
+                        <dt>{fact}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <PriceText from={piece.from} />
+                </div>
               </div>
             </li>
           ))}

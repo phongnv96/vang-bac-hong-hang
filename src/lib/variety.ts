@@ -1,6 +1,6 @@
 import type { Kind, PublicProduct } from "../types/products";
 
-const TRAYS = [24, 12, 8];
+const TRAYS = [18, 12, 6]; // full rows of six, and of three on a phone
 
 /** Pieces in stock to fill a tray with, one of each kind by turns, newest first. Null when they would not show any variety. */
 export function variety(products: PublicProduct[]) {

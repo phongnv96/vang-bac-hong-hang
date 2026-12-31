@@ -33,7 +33,7 @@ export async function loadShowcase(): Promise<Showcase> {
         pieces: many.pieces.map((piece) => ({
           href: `/san-pham/${formatCode(piece.code)}`,
           name: piece.name,
-          image: piece.images[0],
+          images: piece.images.slice(0, 4),
           kind: piece.kind,
           weight: weightText(piece),
           from: piece.from,
