@@ -1,9 +1,10 @@
-import type { AUDIENCES, KINDS, MATERIALS, PRICE_BANDS } from "@/configs/products";
+import type { AUDIENCES, KINDS, MATERIALS, PRICE_BANDS, WEIGHT_BANDS } from "@/configs/products";
 
 export type Kind = keyof typeof KINDS;
 export type Material = keyof typeof MATERIALS;
 export type Audience = keyof typeof AUDIENCES;
 export type PriceBand = keyof typeof PRICE_BANDS;
+export type WeightBand = keyof typeof WEIGHT_BANDS;
 export type Pricing = "weight" | "fixed" | "ask";
 
 export interface Size {

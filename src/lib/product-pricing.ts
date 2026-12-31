@@ -1,6 +1,6 @@
 import { GOLD, MATERIALS } from "../configs/products.ts";
 import type { PriceRow } from "../types/prices";
-import type { Material, Price, Pricing, Size } from "../types/products";
+import type { Material, Price, Pricing, PublicProduct, Size } from "../types/products";
 import { parseVNDToNumber } from "./utils.ts";
 
 const ASK: Price = { kind: "ask" };
@@ -49,6 +49,23 @@ export function parseWeight(text: string): number | null {
   const rounded = Math.round(n * 1000) / 1000;
   return rounded > 0 ? rounded : null;
 }
+
+export const formatWeight = (weight: number) => `${String(weight).replace(".", ",")} chỉ`;
+
+/** Lightest to heaviest of the sizes a customer can have: those in stock, or all of a piece that is sold out. */
+export function weights({ sizes, inStock }: Pick<PublicProduct, "sizes" | "inStock">): number[] {
+  return sizes
+    .flatMap((size) => (size.weight !== null && (size.inStock || !inStock) ? size.weight : []))
+    .sort((a, b) => a - b);
+}
+
+export function weightSpan(sorted: number[]): string | null {
+  if (!sorted.length) return null;
+  const [least, most] = [sorted[0], sorted[sorted.length - 1]];
+  return least === most ? formatWeight(least) : `${String(least).replace(".", ",")} đến ${formatWeight(most)}`;
+}
+
+export const weightText = (product: Pick<PublicProduct, "sizes" | "inStock">) => weightSpan(weights(product));
 
 /** Đồng, where points and spaces only group digits. */
 export function parseMoney(text: string): number | null {
