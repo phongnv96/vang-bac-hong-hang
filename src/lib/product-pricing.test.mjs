@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { formatCode, lowest, parseCode, parseMoney, parseWeight, priceOf } from "./product-pricing.ts";
+
+const gold = { pricing: "weight", material: "nu-trang" };
+const sell = new Map([["nu-trang", 17300000]]);
+const size = (weight, labour) => ({ weight, labour, price: null });
+
+test("weight times today's price plus labour, and the parts add up", () => {
+  assert.deepEqual(priceOf(gold, size(1.5, 300000), sell), {
+    kind: "weight", perChi: 17300000, gold: 25950000, labour: 300000, total: 26250000,
+  });
+  const odd = priceOf(gold, size(0.777, 0), sell);
+  assert.equal(odd.gold, 13442000); // 13.442.100, to the thousand
+  assert.equal(odd.gold + odd.labour, odd.total);
+});
+
+test("anything missing means ask", () => {
+  assert.deepEqual(priceOf(gold, size(1, 0), new Map()), { kind: "ask" });
+  assert.deepEqual(priceOf(gold, size(1, 0), new Map([["nu-trang", 0]])), { kind: "ask" });
+  assert.deepEqual(priceOf(gold, size(1, null), sell), { kind: "ask" });
+  assert.deepEqual(priceOf(gold, size(null, 0), sell), { kind: "ask" });
+  assert.deepEqual(priceOf({ pricing: "weight", material: "bac" }, size(1, 0), new Map([["bac", 1600000]])), { kind: "ask" });
+  assert.deepEqual(priceOf({ pricing: "ask", material: "khac" }, size(1, 0), sell), { kind: "ask" });
+});
+
+test("a fixed price does not follow the gold price", () => {
+  const silver = { pricing: "fixed", material: "bac" };
+  assert.deepEqual(priceOf(silver, { weight: null, labour: null, price: 450000 }, sell), { kind: "fixed", total: 450000 });
+  assert.deepEqual(priceOf(silver, { weight: null, labour: null, price: null }, sell), { kind: "ask" });
+});
+
+test("from: the cheapest size in stock, of all sizes when none is", () => {
+  const s = (inStock, total) => ({ inStock, price: { kind: "fixed", total } });
+  assert.deepEqual(lowest([s(false, 1), s(true, 3), s(true, 2)]), { price: { kind: "fixed", total: 2 }, several: true });
+  assert.equal(lowest([s(false, 3), s(false, 2)]).price.total, 2);
+  assert.equal(lowest([s(true, 5)]).several, false);
+  assert.equal(lowest([s(true, 5), s(true, 5)]).several, false);
+  assert.deepEqual(lowest([{ inStock: true, price: { kind: "ask" } }]), { price: { kind: "ask" }, several: false });
+});
+
+test("numbers as people here type them", () => {
+  for (const [text, n] of [["1,5", 1.5], ["1.5", 1.5], ["0,777", 0.777], ["2", 2], [" 2 ", 2], ["", null], ["abc", null], ["0", null], ["-1", null], ["1,2,3", null]])
+    assert.equal(parseWeight(text), n, text);
+  for (const [text, n] of [["1.500.000", 1500000], ["1500000", 1500000], ["300.000 đ", 300000], ["0", 0], ["", null], ["liên hệ", null], ["-5", null]])
+    assert.equal(parseMoney(text), n, text);
+});
+
+test("codes", () => {
+  assert.equal(formatCode(12), "HH-012");
+  assert.equal(formatCode(1234), "HH-1234");
+  for (const text of ["HH-012", "hh-12", "HH012"]) assert.equal(parseCode(text), 12);
+  for (const text of ["nhan-kim-cuong-1", "HH-0", "HH-99999999999"]) assert.equal(parseCode(text), null);
+});

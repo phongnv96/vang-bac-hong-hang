@@ -1,0 +1,51 @@
+import { GOLD } from "../configs/products.ts";
+import type { Material, Price, Pricing, Size } from "../types/products";
+
+const ASK: Price = { kind: "ask" };
+const byWeight = (material: Material) => (GOLD as readonly string[]).includes(material);
+
+/** `sell` holds what the shop asks today per chỉ, by material. */
+export function priceOf(
+  product: { pricing: Pricing; material: Material },
+  size: Pick<Size, "weight" | "labour" | "price">,
+  sell: Map<string, number>
+): Price {
+  if (product.pricing === "fixed") return size.price ? { kind: "fixed", total: size.price } : ASK;
+  const perChi = sell.get(product.material);
+  if (product.pricing !== "weight" || !byWeight(product.material)) return ASK;
+  if (!perChi || !size.weight || size.labour === null) return ASK;
+  // Rounded here and not at the end, so that the lines the customer reads add up
+  const gold = Math.round((perChi * size.weight) / 1000) * 1000;
+  return { kind: "weight", perChi, gold, labour: size.labour, total: gold + size.labour };
+}
+
+/** The price to show for a piece as a whole. `several`: its sizes cost different amounts. */
+export function lowest(sizes: { inStock: boolean; price: Price }[]): { price: Price; several: boolean } {
+  const inStock = sizes.filter((size) => size.inStock);
+  const prices = (inStock.length ? inStock : sizes)
+    .map((size) => size.price)
+    .filter((price) => price.kind !== "ask")
+    .sort((a, b) => a.total - b.total);
+  if (!prices.length) return { price: ASK, several: false };
+  return { price: prices[0], several: prices[0].total !== prices[prices.length - 1].total };
+}
+
+/** Chỉ, with a comma or a point before the fraction. */
+export function parseWeight(text: string): number | null {
+  const n = /^\d+([.,]\d+)?$/.test(text.trim()) ? Number(text.trim().replace(",", ".")) : 0;
+  return n > 0 ? n : null;
+}
+
+/** Đồng, where points and spaces only group digits. */
+export function parseMoney(text: string): number | null {
+  const digits = text.replace(/[\s.đ]/gi, "");
+  return /^\d{1,12}$/.test(digits) ? Number(digits) : null;
+}
+
+/** What the customer reads out on the phone, and the address of the piece. */
+export const formatCode = (code: number) => `HH-${String(code).padStart(3, "0")}`;
+
+export function parseCode(text: string): number | null {
+  const code = Number(/^hh-?(\d{1,9})$/i.exec(text)?.[1] ?? 0);
+  return code > 0 ? code : null;
+}
