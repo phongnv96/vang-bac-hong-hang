@@ -1,6 +1,8 @@
+import { AUDIENCES } from "@/configs/products";
+import { materialName } from "@/features/products/components/product-card";
 import { listCollections, seasonWith } from "@/lib/collections";
 import { doorsOf, type Door } from "@/lib/corners";
-import { formatCode } from "@/lib/product-pricing";
+import { formatCode, weightText } from "@/lib/product-pricing";
 import { listPublicProducts, todayBoard } from "@/lib/products";
 import { variety } from "@/lib/variety";
 import type { PriceRow } from "@/types/prices";
@@ -28,7 +30,21 @@ export async function loadShowcase(): Promise<Showcase> {
       })),
       tray: many && {
         ...many,
-        pieces: many.pieces.map(({ code, name, images, kind }) => ({ href: `/san-pham/${formatCode(code)}`, name, image: images[0], kind })),
+        pieces: many.pieces.map((piece) => ({
+          href: `/san-pham/${formatCode(piece.code)}`,
+          name: piece.name,
+          image: piece.images[0],
+          kind: piece.kind,
+          weight: weightText(piece),
+          from: piece.from,
+          facts: [
+            ["Chất liệu", materialName(piece)],
+            ["Dành cho", piece.audiences.map((audience) => AUDIENCES[audience]).join(", ")],
+            ["Cỡ còn hàng", piece.sizes.flatMap(({ inStock, label }) => (inStock && label ? label : [])).join(", ")],
+            ["Đá", piece.stone],
+            ["Mã món", formatCode(piece.code)],
+          ].filter(([, value]) => value),
+        })),
       },
     };
   } catch (error) {
