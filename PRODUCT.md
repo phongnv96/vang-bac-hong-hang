@@ -34,7 +34,11 @@ lets a customer follow what their gold is worth at that same shop's price.
 
 - Prices exist only after the owner enters them for the day; every surface must work without them.
 - Customers sign in with Google. Zalo sign-in is planned, not available.
-- Products on `/san-pham` are sample data. There is no online payment.
+- The owner posts pieces from a phone in `/admin`: photographs, kind, material, for whom, occasion, sizes, stock. Visitors see
+  in stock or not, never how many. Buying happens at the counter: no cart, no payment.
+- A piece priced by weight costs today's selling price per chỉ times its weight, plus labour, both shown. Without today's
+  price it says to ask on Zalo. Silver is not priced by weight until the owner confirms the unit on the board.
+- Collections follow the season: with dates they appear and disappear by themselves.
 - The TV board must keep working in WebView 66 and is a surface of its own.
 
 ## Brand Commitments
@@ -51,7 +55,7 @@ paper guarantees the gold content; buys back gold and jewellery or exchanges the
 Not available, never to be made up:
 
 - the founding year ("Từ năm 1990" on the old page was not confirmed), opening hours, street address, tax number
-- customer reviews: those in the code are samples
+- customer reviews: there are none
 - photos of the shop and its products: the owner will send them later, stock photos stand in until then
 
 ## Product Principles

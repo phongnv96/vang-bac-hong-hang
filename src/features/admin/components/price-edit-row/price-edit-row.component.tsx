@@ -21,7 +21,7 @@ export function PriceEditRow({ row, index, onUpdateField }: PriceEditRowProps) {
           value={row.buy}
           onChange={(e) => onUpdateField(index, "buy", e.target.value)}
           placeholder="—"
-          className={`${styles.inputPrice} text-price color-buy w-full text-center`}
+          className={`${styles.inputPrice} color-buy w-full text-center`}
         />
       </td>
       <td className={`${styles.tvTd} ${styles.priceCellLast}`}>
@@ -31,7 +31,7 @@ export function PriceEditRow({ row, index, onUpdateField }: PriceEditRowProps) {
           value={row.sell}
           onChange={(e) => onUpdateField(index, "sell", e.target.value)}
           placeholder="—"
-          className={`${styles.inputPrice} text-price color-sell w-full text-center`}
+          className={`${styles.inputPrice} color-sell w-full text-center`}
         />
       </td>
     </tr>

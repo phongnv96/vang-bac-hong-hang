@@ -31,6 +31,9 @@ cores app set honghang --name "Vàng Bạc Hồng Hằng"
 cores key issue honghang --name web --parts accounts
 ```
 
+Photographs of products are kept in `uploads/` on a development machine. On Vercel create a Blob store and set
+`BLOB_READ_WRITE_TOKEN`; without it uploading fails with a clear error.
+
 The client id has to allow `http://localhost:3000` as a JavaScript origin. Prices and the admin page work without all this.
 
 Make an admin for `/admin`, or change the password (it asks for it):
@@ -38,6 +41,9 @@ Make an admin for `/admin`, or change the password (it asks for it):
 ```bash
 npm run admin:password -- <username>
 ```
+
+Tests: `npm test` for the rules, and with the dev server running `npm run test:api` for the admin API and what visitors are
+sent. The second writes to the local database and removes what it made.
 
 Optional, 7 days of mock prices (overwrites the prices of those days):
 

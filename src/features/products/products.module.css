@@ -195,14 +195,14 @@
   font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
   font-weight: 700;
   font-variant-numeric: lining-nums;
-  color: var(--gold);
+  color: var(--gold, #e6b450);
 }
 
 .price small {
   display: block;
   font-size: 0.9375rem;
   font-weight: 500;
-  color: var(--rose);
+  color: var(--rose, #d3aeaa);
 }
 
 .note {

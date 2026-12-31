@@ -98,9 +98,9 @@ test("a piece reads back as it was posted, and again after an edit", async () =>
   });
   const { body } = await api("POST", "/products", input);
   const saved = await read(body.id);
-  const plain = ({ sizes, ...p }) => ({ ...p, sizes: sizes.map(({ id: _, ...s }) => s) });
-  const { id: _, code, hidden, createdAt, ...rest } = plain(saved);
-  assert.deepEqual(rest, input);
+  const { code, hidden, createdAt } = saved;
+  const sizes = input.sizes.map((s, i) => ({ id: saved.sizes[i].id, ...s }));
+  assert.deepEqual(saved, { ...input, id: body.id, code, hidden, createdAt, sizes });
   assert.ok(code > 0 && !hidden && Date.parse(createdAt) > Date.now() - 60_000);
 
   const [first, second] = saved.sizes;
@@ -222,4 +222,19 @@ test("a collection in season leads the list, and its address shows only its piec
   await api("PATCH", `/products/${inside}`, { hidden: true });
   assert.doesNotMatch(await page("/san-pham"), new RegExp(`>${MARK} mùa này<`), "nothing on show in it");
   assert.ok(outside);
+});
+
+test("the home page shows four featured pieces, or keeps its illustrations while there are fewer", async () => {
+  const home = async () => (await fetch(BASE)).text();
+  const ids = [];
+  for (const n of [1, 2, 3, 4]) ids.push(await create({ name: `${MARK} nổi bật ${n}`, featured: true }));
+  const full = await home();
+  for (const n of [1, 2, 3, 4]) assert.match(full, new RegExp(`>${MARK} nổi bật ${n}<`));
+
+  // Pieces that were there before these tests may be featured too: what is left has to be all or nothing
+  for (const id of ids) await api("PATCH", `/products/${id}`, { hidden: true });
+  const others = (await api("GET", "/products")).body.products.filter((p) => p.featured && !p.hidden && p.sizes.some((s) => s.quantity)).length;
+  const html = await home();
+  assert.doesNotMatch(html, new RegExp(`>${MARK} nổi bật`));
+  assert.equal(html.includes("/san-pham?loai=day-chuyen"), others < 4);
 });
