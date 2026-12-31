@@ -1,9 +1,8 @@
 import { cache } from "react";
-import type { PoolClient } from "pg";
 import { NEW_DAYS } from "@/configs/products";
 import { AdminError } from "@/lib/admin-api";
-import { db } from "@/lib/db";
-import { removeImage } from "@/lib/image-store";
+import { db, inTransaction, isMissingReference } from "@/lib/db";
+import { dropImages } from "@/lib/image-store";
 import { getCalendarDateString } from "@/lib/prices-date";
 import { lowest, priceOf, sellPrices } from "@/lib/product-pricing";
 import type { ProductInput } from "@/lib/product-schema";
@@ -90,28 +89,6 @@ export const getPublicProduct = cache(async (code: number): Promise<PublicProduc
 
 const notFound = () => new AdminError(404, "Không tìm thấy món này");
 
-async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
-  const client = await db.connect();
-  try {
-    await client.query("BEGIN");
-    const result = await work(client);
-    await client.query("COMMIT");
-    return result;
-  } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
-    if ((error as { code?: string }).code === "23503") throw new AdminError(400, "Bộ sưu tập không còn nữa, hãy chọn lại");
-    throw error;
-  } finally {
-    client.release();
-  }
-}
-
-/** A photograph that stays behind costs a little space, a failed save would cost the owner their work. */
-async function dropImages(urls: string[]): Promise<void> {
-  for (const result of await Promise.allSettled(urls.map(removeImage)))
-    if (result.status === "rejected") console.error("[products] photograph not removed:", result.reason);
-}
-
 /** Creates a piece, or with `id` replaces it. Returns its id. */
 export async function saveProduct(input: ProductInput, id?: string): Promise<string> {
   const { productId, unused } = await inTransaction(async (client) => {
@@ -174,6 +151,8 @@ export async function saveProduct(input: ProductInput, id?: string): Promise<str
       input.collectionIds,
     ]);
     return { productId, unused: old.rows.map((row) => row.url).filter((url) => !input.images.includes(url)) };
+  }).catch((error) => {
+    throw isMissingReference(error) ? new AdminError(400, "Bộ sưu tập không còn nữa, hãy chọn lại") : error;
   });
   await dropImages(unused);
   return productId;

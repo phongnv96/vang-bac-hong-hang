@@ -2,9 +2,11 @@ import Link from "next/link";
 import { SectionTitle } from "@/components/brand/section-title";
 import { ZALO_URL } from "@/configs/contact";
 import { applyFilters, filterHref, isFiltered, PAGE, readFilters, type Filters } from "@/lib/product-filters";
-import type { PublicProduct } from "@/types/products";
+import type { Collection, PublicProduct } from "@/types/products";
+import { EntryTiles } from "../components/entry-tiles";
 import { ProductCard } from "../components/product-card";
 import { ProductFilters } from "../components/product-filters";
+import { SeasonBanner } from "../components/season-banner";
 import styles from "../products.module.css";
 
 const NO_FILTERS = readFilters({});
@@ -17,7 +19,14 @@ function AskOnZalo({ children }: { children: string }) {
   );
 }
 
-export function ProductListContainer({ products, filters }: { products: PublicProduct[]; filters: Filters }) {
+interface ProductListProps {
+  products: PublicProduct[]; // newest first
+  collections: Collection[];
+  season: Collection[]; // those of `collections` to put forward today
+  filters: Filters;
+}
+
+export function ProductListContainer({ products, collections, season, filters }: ProductListProps) {
   if (!products.length) {
     return (
       <div className={styles.page}>
@@ -29,13 +38,33 @@ export function ProductListContainer({ products, filters }: { products: PublicPr
   }
 
   const filtered = isFiltered(filters);
-  const { items, unpriced } = applyFilters(products, filters);
+  const collection = collections.find(({ slug }) => slug === filters.collection);
+  const { items, unpriced } = applyFilters(products, filters, collection?.id);
   const fresh = products.filter((product) => product.isNew && product.inStock).slice(0, 12);
 
   return (
     <div className={styles.page}>
-      <SectionTitle as="h1">Trang sức tại tiệm</SectionTitle>
-      <p className={styles.lead}>Giá tính theo giá vàng tiệm đăng hôm nay. Xem tại đây, mua tại quầy.</p>
+      <SectionTitle as="h1">{collection?.name ?? "Trang sức tại tiệm"}</SectionTitle>
+      <p className={styles.lead}>
+        {collection?.intro || "Giá tính theo giá vàng tiệm đăng hôm nay. Xem tại đây, mua tại quầy."}
+      </p>
+
+      {!filtered && (
+        <>
+          {season.length > 0 && (
+            <div className={styles.season}>
+              {season.map((collection) => (
+                <SeasonBanner
+                  key={collection.id}
+                  collection={collection}
+                  products={products.filter(({ collectionIds }) => collectionIds.includes(collection.id))}
+                />
+              ))}
+            </div>
+          )}
+          <EntryTiles products={products} collections={collections} />
+        </>
+      )}
 
       {!filtered && fresh.length >= 4 && (
         <section aria-labelledby="moi-ve">
@@ -54,7 +83,7 @@ export function ProductListContainer({ products, filters }: { products: PublicPr
         <h2 id="tat-ca" className={styles.subtitle}>
           {filtered ? `${items.length} món` : "Tất cả món"}
         </h2>
-        <ProductFilters filters={filters} products={products} />
+        <ProductFilters filters={filters} products={products} collection={collection} />
 
         {items.length > 0 && (
           <div className={filtered ? styles.grid : styles.window}>

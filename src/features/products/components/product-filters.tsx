@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AUDIENCES, KINDS, MATERIALS, PRICE_BANDS } from "@/configs/products";
 import { filterHref, optionsIn, type Filters } from "@/lib/product-filters";
-import type { PriceBand, PublicProduct } from "@/types/products";
+import type { Collection, PriceBand, PublicProduct } from "@/types/products";
 import styles from "../products.module.css";
 
 const BANDS: Record<PriceBand, string> = {
@@ -12,11 +12,12 @@ const BANDS: Record<PriceBand, string> = {
 };
 
 /** Links, so that every choice has an address to send on and works before any script has loaded. */
-export function ProductFilters({ filters, products }: { filters: Filters; products: PublicProduct[] }) {
+export function ProductFilters(props: { filters: Filters; products: PublicProduct[]; collection?: Collection }) {
+  const { filters, products, collection } = props;
   const has = optionsIn(products);
   const priced = products.some((product) => product.from.price.kind !== "ask");
 
-  const group = <K extends "kind" | "material" | "audience" | "band">(
+  const group = <K extends "kind" | "material" | "audience" | "band" | "collection">(
     label: string,
     key: K,
     choices: [NonNullable<Filters[K]>, string][]
@@ -40,6 +41,7 @@ export function ProductFilters({ filters, products }: { filters: Filters; produc
 
   return (
     <nav className={styles.filters} aria-label="Lọc trang sức">
+      {collection && group("Bộ", "collection", [[collection.slug, `${collection.name} ×`]])}
       {group("Loại", "kind", has.kinds.map((kind) => [kind, KINDS[kind]]))}
       {group("Chất liệu", "material", has.materials.map((m) => [m, m === "vang" ? "Các loại vàng" : MATERIALS[m]]))}
       {group("Cho ai", "audience", has.audiences.map((audience) => [audience, AUDIENCES[audience]]))}

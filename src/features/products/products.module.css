@@ -91,6 +91,22 @@
   grid-column: 1 / -1;
 }
 
+.season {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.25rem;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem 0.875rem;
+}
+
+.tiles .card .frame {
+  aspect-ratio: 3 / 2;
+}
+
 .shelf {
   display: flex;
   gap: 1.25rem;
@@ -453,6 +469,10 @@
   .grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 2.5rem 1.5rem;
+  }
+  .tiles {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem 1.75rem;
   }
   .window {
     grid-template-columns: repeat(3, 1fr);

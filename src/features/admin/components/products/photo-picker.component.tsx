@@ -18,9 +18,10 @@ interface PhotoPickerProps {
   photos: Photo[];
   onChange: (change: (photos: Photo[]) => Photo[]) => void;
   call: AdminCall;
+  max?: number;
 }
 
-export function PhotoPicker({ photos, onChange, call }: PhotoPickerProps) {
+export function PhotoPicker({ photos, onChange, call, max = MAX_PHOTOS }: PhotoPickerProps) {
   const previews = useRef<string[]>([]);
   useEffect(() => {
     const made = previews.current;
@@ -50,7 +51,7 @@ export function PhotoPicker({ photos, onChange, call }: PhotoPickerProps) {
   }
 
   function add(files: File[]) {
-    const added = files.slice(0, MAX_PHOTOS - photos.length).map((file) => {
+    const added = files.slice(0, max - photos.length).map((file) => {
       const src = URL.createObjectURL(file);
       previews.current.push(src);
       return { key: src, src, file };
@@ -78,7 +79,7 @@ export function PhotoPicker({ photos, onChange, call }: PhotoPickerProps) {
             )}
             <span className={styles.photoActions}>
               {i === 0 ? (
-                <span>Ảnh chính</span>
+                <span>{max > 1 && "Ảnh chính"}</span>
               ) : (
                 <button
                   type="button"
@@ -98,13 +99,13 @@ export function PhotoPicker({ photos, onChange, call }: PhotoPickerProps) {
             </span>
           </li>
         ))}
-        {photos.length < MAX_PHOTOS && (
+        {photos.length < max && (
           <li>
             <label className={styles.addPhoto}>
               <input
                 type="file"
                 accept="image/*"
-                multiple
+                multiple={max > 1}
                 className="sr-only"
                 onChange={(event) => {
                   add([...(event.target.files ?? [])]);

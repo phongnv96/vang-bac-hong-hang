@@ -29,3 +29,9 @@ export async function removeImage(url: string): Promise<void> {
   if (url.startsWith("https://")) await del(url);
   else await unlink(path.join(UPLOADS, path.basename(url)));
 }
+
+/** After a save. A photograph that stays behind costs a little space; a failed save would cost the owner their work. */
+export async function dropImages(urls: string[]): Promise<void> {
+  for (const result of await Promise.allSettled(urls.map(removeImage)))
+    if (result.status === "rejected") console.error("[image-store] photograph not removed:", result.reason);
+}

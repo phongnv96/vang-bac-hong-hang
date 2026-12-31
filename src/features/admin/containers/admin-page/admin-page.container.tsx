@@ -3,10 +3,11 @@
 import { useState, useEffect } from "react";
 import { LoginForm } from "../../components/login-form";
 import { AdminDashboard } from "../../components/admin-dashboard";
+import { CollectionManager } from "../../components/collections";
 import { ProductManager } from "../../components/products";
 import styles from "./styles.module.css";
 
-const TABS = { gia: "Giá", "san-pham": "Sản phẩm" };
+const TABS = { gia: "Giá", "san-pham": "Sản phẩm", "bo-suu-tap": "Bộ sưu tập" };
 type Tab = keyof typeof TABS;
 
 export function AdminPage() {
@@ -17,7 +18,8 @@ export function AdminPage() {
     fetch("/api/auth")
       .then((res) => res.json())
       .then((data) => {
-        if (new URLSearchParams(window.location.search).get("muc") === "san-pham") setTab("san-pham");
+        const asked = new URLSearchParams(window.location.search).get("muc");
+        if (asked && Object.hasOwn(TABS, asked)) setTab(asked as Tab);
         setIsLoggedIn(data.loggedIn === true);
       })
       .catch(() => setIsLoggedIn(false));
@@ -46,7 +48,9 @@ export function AdminPage() {
           </button>
         ))}
       </nav>
-      {tab === "gia" ? <AdminDashboard onLogout={() => setIsLoggedIn(false)} /> : <ProductManager />}
+      {tab === "gia" && <AdminDashboard onLogout={() => setIsLoggedIn(false)} />}
+      {tab === "san-pham" && <ProductManager />}
+      {tab === "bo-suu-tap" && <CollectionManager />}
     </div>
   );
 }

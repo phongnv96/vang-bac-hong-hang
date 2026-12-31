@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ProductListContainer } from "@/features/products";
 import { readFilters } from "@/lib/product-filters";
+import { listCollections, seasonWith } from "@/lib/collections";
 import { listPublicProducts } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,13 @@ export default async function ProductListPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [products, params] = await Promise.all([listPublicProducts(), searchParams]);
-  return <ProductListContainer products={products} filters={readFilters(params)} />;
+  const [products, collections, params] = await Promise.all([listPublicProducts(), listCollections(), searchParams]);
+  return (
+    <ProductListContainer
+      products={products}
+      collections={collections}
+      season={seasonWith(products, collections)}
+      filters={readFilters(params)}
+    />
+  );
 }

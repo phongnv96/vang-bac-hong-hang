@@ -14,6 +14,7 @@ after(async () => {
     await api("PATCH", `/products/${id}`, { hidden: true });
     await api("DELETE", `/products/${id}`);
   }
+  await db.query("DELETE FROM collections WHERE name LIKE $1 AND NOT builtin", [`${MARK}%`]);
   for (const url of uploaded) await unlink(new URL(`..${url.replace("/anh", "/uploads")}`, import.meta.url)).catch(() => {});
   await admin.end();
   await db.end();
@@ -170,4 +171,55 @@ test("what visitors are sent holds neither the stock nor hidden pieces", async (
     for (const secret of [/(?<![\w-])91357(?![\w-])/, /quantity/, /đã giấu/]) assert.doesNotMatch(html, secret, path);
   }
   assert.equal((await fetch(`${BASE}/san-pham/${hiddenCode}`)).status, 404);
+});
+
+const collection = (over = {}) => ({ name: `${MARK} bộ`, intro: "Một câu", coverUrl: null, startsOn: null, endsOn: null, productIds: [], ...over });
+const readCollection = async (id) => (await api("GET", "/collections")).body.collections.find((c) => c.id === id);
+
+test("a collection is made, changed and deleted, and its pieces stay", async () => {
+  const [a, b] = [await create(), await create()];
+  const cover = await photo();
+  const made = await api("POST", "/collections", collection({ productIds: [a], startsOn: "2027-01-20", endsOn: "2027-02-10", coverUrl: cover }));
+  assert.equal(made.status, 201, JSON.stringify(made.body));
+  const { id } = made.body;
+  const saved = await readCollection(id);
+  assert.deepEqual([saved.startsOn, saved.endsOn, saved.coverUrl, saved.productIds, saved.builtin], ["2027-01-20", "2027-02-10", cover, [a], false]);
+  assert.ok((await read(a)).collectionIds.includes(id));
+
+  assert.equal((await api("PUT", `/collections/${id}`, collection({ name: `${MARK} tên khác`, productIds: [b] }))).status, 200);
+  const changed = await readCollection(id);
+  assert.deepEqual([changed.slug, changed.productIds, changed.startsOn], [saved.slug, [b], null], "its address does not change with its name");
+  assert.equal((await fetch(BASE + cover)).status, 404, "the cover taken off is gone");
+
+  const twin = await api("POST", "/collections", collection());
+  assert.equal(twin.status, 201, "a second one of the same name gets an address of its own");
+  assert.notEqual((await readCollection(twin.body.id)).slug, saved.slug);
+
+  assert.equal((await api("DELETE", `/collections/${id}`)).status, 200);
+  assert.ok(await read(b));
+});
+
+test("collections are refused without a session, with dates the wrong way round, and the built-in ones stay", async () => {
+  for (const [method, path] of [["GET", ""], ["POST", ""]]) assert.equal((await api(method, `/collections${path}`, method === "POST" ? collection() : undefined, "")).status, 401);
+  assert.equal((await api("POST", "/collections", collection({ startsOn: "2027-02-10", endsOn: "2027-01-20" }))).status, 400);
+  assert.equal((await api("POST", "/collections", collection({ name: "" }))).status, 400);
+  const builtin = (await api("GET", "/collections")).body.collections.find((c) => c.slug === "do-cuoi");
+  assert.equal((await api("DELETE", `/collections/${builtin.id}`)).status, 409);
+  assert.equal((await api("DELETE", `/collections/${builtin.id}`, undefined, "")).status, 401);
+});
+
+test("a collection in season leads the list, and its address shows only its pieces", async () => {
+  const [inside, outside] = [await create({ name: `${MARK} trong bộ` }), await create({ name: `${MARK} ngoài bộ` })];
+  const { body } = await api("POST", "/collections", collection({ name: `${MARK} mùa này`, productIds: [inside], endsOn: "2999-01-01" }));
+  const { slug } = await readCollection(body.id);
+  // Between tags: what is on the page, not what React keeps beside it while developing
+  const page = async (path) => (await fetch(BASE + path)).text();
+  assert.match(await page("/san-pham"), new RegExp(`>${MARK} mùa này<`));
+  const own = await page(`/san-pham?dip=${slug}`);
+  assert.match(own, new RegExp(`>${MARK} trong bộ<`));
+  assert.doesNotMatch(own, new RegExp(`>${MARK} ngoài bộ<`));
+
+  await api("PATCH", `/products/${inside}`, { hidden: true });
+  assert.doesNotMatch(await page("/san-pham"), new RegExp(`>${MARK} mùa này<`), "nothing on show in it");
+  assert.ok(outside);
 });
