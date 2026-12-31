@@ -1,7 +1,8 @@
+import { formatWeight } from "@/lib/product-pricing";
 import { formatVND } from "@/lib/utils";
 import type { PublicProduct, PublicSize } from "@/types/products";
 import styles from "../products.module.css";
-import { formatWeight, materialName } from "./product-card";
+import { materialName } from "./product-card";
 
 /** The price as the counter would write it down: gold and labour apart. */
 export function PriceSheet({ product, size }: { product: PublicProduct; size: PublicSize }) {

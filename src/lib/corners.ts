@@ -1,6 +1,6 @@
 import { KINDS, MATERIALS } from "../configs/products.ts";
 import type { PriceRow } from "../types/prices";
-import type { Audience, Kind, Material, PublicProduct, WeightBand } from "../types/products";
+import type { Audience, Collection, Kind, Material, PublicProduct, WeightBand } from "../types/products";
 import { filterHref, readFilters, type Filters } from "./product-filters.ts";
 import { lowest, weights, weightSpan } from "./product-pricing.ts";
 import { formatVND, parseVNDToNumber } from "./utils.ts";
@@ -28,6 +28,8 @@ export const AUDIENCES_OF: Partial<Record<CornerId, Audience[]>> = {
   "trang-suc-bac": ["tre-em", "nu", "nam"],
 };
 const SHORT: Record<Audience, string> = { nu: "Nữ", nam: "Nam", "tre-em": "Bé" };
+/** On a button the first word will do. */
+const SHORT_KIND: Partial<Record<Kind, string>> = { "lac-vong": "Lắc" };
 const WEDDING_KINDS: Kind[] = ["kieng", "lac-vong", "nhan", "bong-tai", "day-chuyen", "mat-day", "khac"];
 
 type Field = "weight" | "audience" | "kind" | "material" | "band";
@@ -130,7 +132,30 @@ export function choicesOf(id: CornerId, pieces: PublicProduct[]): { label: strin
   }
   return WEDDING_KINDS.filter((kind) => pieces.some((p) => p.kind === kind))
     .slice(0, 3)
-    .map((kind) => ({ label: KINDS[kind], href: filterHref(ALL, { kind }, cornerPath(id)) }));
+    .map((kind) => ({ label: SHORT_KIND[kind] ?? KINDS[kind], href: filterHref(ALL, { kind }, cornerPath(id)) }));
+}
+
+export interface Door extends Answer {
+  id: CornerId;
+  name: string;
+  choices: { label: string; href: string }[];
+}
+
+export const weddingOf = (collections: Collection[]) => collections.find(({ slug }) => slug === "do-cuoi");
+
+/** Without `shop`, when its pieces and prices could not be read, the doors still open and say to call. */
+export function doorsOf(shop?: { products: PublicProduct[]; collections: Collection[]; board: PriceRow[] }): Door[] {
+  const wedding = shop && weddingOf(shop.collections);
+  return CORNERS.map((id) => {
+    const pieces = shop ? inCorner(id, shop.products, wedding?.id) : [];
+    return {
+      id,
+      name: (id === "do-cuoi" && wedding?.name) || CORNER_NAMES[id],
+      ...answerOf(id, pieces, { sell: shop && savings(shop.board).sell }),
+      ...(!shop && { answer: "Gọi tiệm" }),
+      choices: shop ? choicesOf(id, pieces) : [],
+    };
+  });
 }
 
 export interface Group {

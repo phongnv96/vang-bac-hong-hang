@@ -26,12 +26,14 @@ const FOR_VISITORS = `${select("'inStock', s.quantity > 0")} WHERE NOT p.hidden`
 type VisibleProduct = Omit<Product, "sizes"> & { sizes: (Omit<Size, "quantity"> & { inStock: boolean })[] };
 
 /** Today's, and only today's: without them a piece says to ask. */
-export async function todaySellPrices(): Promise<Map<Material, number>> {
+export const todayBoard = cache(async (): Promise<PriceRow[]> => {
   const { rows } = await db.query<{ prices: PriceRow[] }>("SELECT prices FROM gold_prices WHERE date = $1", [
     getCalendarDateString(),
   ]);
-  return sellPrices(rows[0]?.prices ?? []);
-}
+  return rows[0]?.prices ?? [];
+});
+
+export const todaySellPrices = async (): Promise<Map<Material, number>> => sellPrices(await todayBoard());
 
 /** For the owner. */
 export async function listAllProducts(): Promise<Product[]> {

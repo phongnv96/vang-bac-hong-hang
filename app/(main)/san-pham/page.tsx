@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { ProductListContainer } from "@/features/products";
-import { readFilters } from "@/lib/product-filters";
+import { cornerFilters, cornerPath, doorsOf } from "@/lib/corners";
+import { filterHref, readFilters } from "@/lib/product-filters";
 import { listCollections, seasonWith } from "@/lib/collections";
-import { listPublicProducts } from "@/lib/products";
+import { listPublicProducts, todayBoard } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
@@ -29,13 +31,16 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function ProductListPage({ searchParams }: Props) {
-  const [products, collections, params] = await Promise.all([listPublicProducts(), listCollections(), searchParams]);
+  const filters = { ...readFilters(await searchParams), weight: undefined }; // the list has no such filter
+  if (filters.collection === "do-cuoi") redirect(filterHref(cornerFilters("do-cuoi", filters), {}, cornerPath("do-cuoi")));
+  const [products, collections, board] = await Promise.all([listPublicProducts(), listCollections(), todayBoard()]);
   return (
     <ProductListContainer
       products={products}
       collections={collections}
       season={seasonWith(products, collections)}
-      filters={readFilters(params)}
+      filters={filters}
+      doors={doorsOf({ products, collections, board })}
     />
   );
 }

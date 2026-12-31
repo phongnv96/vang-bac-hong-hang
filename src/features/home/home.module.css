@@ -369,37 +369,6 @@
   transform: scale(1.035);
 }
 
-.pieceName {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding-top: 1.25rem;
-  font-size: clamp(2rem, 2.9vw, 2.75rem);
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.pieceName svg {
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--gold);
-  --icon-light: var(--gold-light);
-  --icon-line: 0.95;
-}
-
-.pieceName::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: #e6b45059;
-  transform-origin: left;
-  transition: background-color 300ms;
-}
-
-.piece:hover .pieceName::after {
-  background: var(--gold);
-}
-
 .productName {
   display: block;
   padding-top: 1.25rem;
@@ -418,12 +387,6 @@
   gap: 1.5rem;
   padding-bottom: 0;
   background: var(--velvet-deep);
-}
-
-.note {
-  margin-top: 1.25rem;
-  font-size: 0.9375rem;
-  color: #d3aeaa;
 }
 
 /* The shop: one field of gold */

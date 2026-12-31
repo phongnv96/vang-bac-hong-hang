@@ -32,7 +32,7 @@ async function api(method, path, body, cookie = admin.cookie) {
   return { status: res.status, body: await res.json().catch(() => null) };
 }
 
-const jpeg = await readFile(new URL("../public/home/nhan-vang.jpg", import.meta.url));
+const jpeg = await readFile(new URL("../public/home/tho-kim-hoan.jpg", import.meta.url));
 
 function upload(bytes, { cookie = admin.cookie, name = "a.jpg" } = {}) {
   const body = new FormData();

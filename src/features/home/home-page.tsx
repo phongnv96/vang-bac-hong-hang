@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BrandIcon, type BrandIconName } from "@/components/brand/brand-icon";
 import { SectionTitle } from "@/components/brand/section-title";
 import { MAP_URL, SHOP_ADDRESS, SHOP_PHONE, ZALO_URL } from "@/configs/contact";
+import { CornerDoors } from "@/features/products/components/corner-doors";
 import { PriceText } from "@/features/products/components/price-text";
 import { SeasonBanner } from "@/features/products/components/season-banner";
 import { formatCode } from "@/lib/product-pricing";
@@ -13,13 +14,8 @@ import { HomePrices } from "./home-prices";
 import { RingStage } from "./ring-stage";
 import styles from "./home.module.css";
 
-/** Stock photographs, until the shop has four pieces of its own to put here. */
-const PIECES: { name: string; icon: BrandIconName; href: string; src: string; alt: string; sizes: string }[] = [
-  { name: "Trang sức cưới", icon: "wedding", href: "/san-pham?dip=do-cuoi", src: "/home/kieng-cuoi.jpg", alt: "Kiềng vàng đính đá đỏ trên nền đen", sizes: "(min-width: 860px) 64vw, 100vw" },
-  { name: "Dây chuyền", icon: "necklace", href: "/san-pham?loai=day-chuyen", src: "/home/day-chuyen-vang.jpg", alt: "Dây chuyền vàng và nhẫn vàng trên người mẫu", sizes: "(min-width: 860px) 32vw, 100vw" },
-  { name: "Nhẫn", icon: "ring", href: "/san-pham?loai=nhan", src: "/home/nhan-vang.jpg", alt: "Bàn tay đeo nhẫn vàng và lắc vàng mảnh", sizes: "(min-width: 860px) 32vw, 100vw" },
-  { name: "Vòng tay", icon: "bracelet", href: "/san-pham?loai=lac-vong", src: "/home/lac-tay.jpg", alt: "Vòng tay vàng mắt xích lớn", sizes: "(min-width: 860px) 56vw, 100vw" },
-];
+/** Of the wall of four, as each stands in it. */
+const WALL = ["(min-width: 860px) 64vw, 100vw", "(min-width: 860px) 32vw, 100vw", "(min-width: 860px) 32vw, 100vw", "(min-width: 860px) 56vw, 100vw"];
 
 const SERVICES: { name: string; icon: BrandIconName; text: string }[] = [
   { name: "Thợ chế tác tại tiệm", icon: "craft", text: "Nhận làm mới, sửa và đặt trang sức theo mẫu." },
@@ -28,7 +24,7 @@ const SERVICES: { name: string; icon: BrandIconName; text: string }[] = [
 ];
 
 export async function HomePage() {
-  const { season, featured } = await loadShowcase();
+  const { doors, season, featured } = await loadShowcase();
   return (
     <div className={styles.home}>
       <RingStage behind={<HomePrices />}>
@@ -67,6 +63,8 @@ export async function HomePage() {
         </div>
       </RingStage>
 
+      <CornerDoors doors={doors} />
+
       {season.length > 0 && (
         <section className={`${styles.section} ${styles.season}`} aria-label="Bộ sưu tập đang mùa">
           {season.map(({ collection, products }) => (
@@ -75,43 +73,30 @@ export async function HomePage() {
         </section>
       )}
 
-      <section className={`${styles.section} ${styles.pieces}`}>
-        <div className={styles.piecesHead}>
-          <SectionTitle>Trang sức cho ngày thường và ngày cưới</SectionTitle>
-          <p className={styles.lead}>
-            Xem mẫu trước, ưng món nào thì nhắn Zalo hỏi giá và cỡ, rồi ghé tiệm thử.
-          </p>
-        </div>
-        <div className={styles.wall}>
-          {featured.map((product, i) => (
-            <Link key={product.id} href={`/san-pham/${formatCode(product.code)}`} className={styles.piece}>
-              <span className={`${styles.pieceFrame} ${styles.opens}`}>
-                <Image src={product.images[0]} alt="" fill sizes={PIECES[i].sizes} />
-              </span>
-              <span className={styles.productName}>{product.name}</span>
-              <PriceText from={product.from} />
-            </Link>
-          ))}
-          {!featured.length && PIECES.map((piece) => (
-            <Link key={piece.name} href={piece.href} className={styles.piece}>
-              <span className={`${styles.pieceFrame} ${styles.opens}`}>
-                <Image src={piece.src} alt={piece.alt} fill sizes={piece.sizes} />
-              </span>
-              <span className={`heading ${styles.pieceName}`}>
-                <BrandIcon name={piece.icon} />
-                {piece.name}
-              </span>
-            </Link>
-          ))}
-        </div>
-        {featured.length ? (
+      {featured.length > 0 && (
+        <section className={`${styles.section} ${styles.pieces}`}>
+          <div className={styles.piecesHead}>
+            <SectionTitle>Trang sức cho ngày thường và ngày cưới</SectionTitle>
+            <p className={styles.lead}>
+              Xem mẫu trước, ưng món nào thì nhắn Zalo hỏi giá và cỡ, rồi ghé tiệm thử.
+            </p>
+          </div>
+          <div className={styles.wall}>
+            {featured.map((product, i) => (
+              <Link key={product.id} href={`/san-pham/${formatCode(product.code)}`} className={styles.piece}>
+                <span className={`${styles.pieceFrame} ${styles.opens}`}>
+                  <Image src={product.images[0]} alt="" fill sizes={WALL[i]} />
+                </span>
+                <span className={styles.productName}>{product.name}</span>
+                <PriceText from={product.from} />
+              </Link>
+            ))}
+          </div>
           <Link href="/san-pham" className={styles.allPieces}>
             Xem tất cả trang sức
           </Link>
-        ) : (
-          <p className={styles.note}>Ảnh minh họa.</p>
-        )}
-      </section>
+        </section>
+      )}
 
       <section id="cua-hang" className={styles.shop}>
         <figure className={`${styles.shopPhoto} ${styles.opens}`}>

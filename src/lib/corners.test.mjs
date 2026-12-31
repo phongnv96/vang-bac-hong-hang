@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerOf, choicesOf, cornerFilters, CORNERS, groupsOf, inCorner, savings } from "./corners.ts";
+import { answerOf, choicesOf, cornerFilters, CORNERS, doorsOf, groupsOf, inCorner, savings } from "./corners.ts";
 import { readFilters } from "./product-filters.ts";
 
 const NONE = readFilters({});
@@ -112,4 +112,13 @@ test("savings take both prices from the row of the plain ring, and a missing one
   assert.deepEqual(savings(board("", "17.400.000")), { buy: null, sell: 17400000 });
   assert.deepEqual(savings(board("0", "-")), { buy: null, sell: null });
   assert.deepEqual(savings([]), { buy: null, sell: null });
+});
+
+test("the doors stand open whatever happens", () => {
+  const collections = [{ id: "w", slug: "do-cuoi", name: "Cưới hỏi" }];
+  const products = [piece({ collectionIds: ["w"], audiences: ["tre-em"] }, [[2, 5e5, true]])];
+  const open = doorsOf({ products, collections, board: [{ name: "Nhẫn Tròn", buy: "", sell: "17.400.000" }] });
+  assert.deepEqual(open.map((d) => [d.name, d.answer]), [["Vàng tích trữ", "17.400.000 đ"], ["Cưới hỏi", "2 chỉ"], ["Trang sức vàng", "Nhắn Zalo hỏi tiệm"], ["Trang sức bạc", "1 món cho bé"]]);
+  const shut = doorsOf();
+  assert.deepEqual(shut.map((d) => [d.id, d.answer, d.note, d.choices]), CORNERS.map((id) => [id, "Gọi tiệm", undefined, []]));
 });
