@@ -156,3 +156,17 @@ test("a piece on show cannot be deleted, a hidden one can", async () => {
   assert.equal((await api("PATCH", `/products/${id}`, { hidden: false })).status, 404);
   assert.equal((await api("DELETE", "/products/khong-phai-uuid")).status, 404);
 });
+
+test("what visitors are sent holds neither the stock nor hidden pieces", async () => {
+  const shown = await create({ name: `${MARK} đang bày`, sizes: [size({ quantity: 7391 })] });
+  const hidden = await create({ name: `${MARK} đã giấu` });
+  await api("PATCH", `/products/${hidden}`, { hidden: true });
+  const code = `HH-${String((await read(shown)).code).padStart(3, "0")}`;
+  const hiddenCode = `HH-${String((await read(hidden)).code).padStart(3, "0")}`;
+  for (const path of ["/san-pham", "/san-pham?loai=nhan", `/san-pham/${code}`]) {
+    const html = await (await fetch(BASE + path)).text();
+    assert.ok(html.includes(`${MARK} đang bày`), path);
+    for (const secret of ["7391", "quantity", "đã giấu"]) assert.ok(!html.includes(secret), `${path} holds ${secret}`);
+  }
+  assert.equal((await fetch(`${BASE}/san-pham/${hiddenCode}`)).status, 404);
+});

@@ -7,17 +7,23 @@ import { getCalendarDateString } from "@/lib/prices-date";
 import { lowest, priceOf, sellPrices } from "@/lib/product-pricing";
 import type { ProductInput } from "@/lib/product-schema";
 import type { PriceRow } from "@/types/prices";
-import type { Material, Product, PublicProduct } from "@/types/products";
+import type { Material, Product, PublicProduct, Size } from "@/types/products";
 
-const SELECT = `
+const select = (stock: string) => `
   SELECT p.id, p.code, p.name, p.kind, p.material, p.material_note AS "materialNote", p.audiences, p.pricing, p.stone,
          p.description, p.featured, p.hidden, to_json(p.created_at) AS "createdAt",
-         (SELECT coalesce(json_agg(json_build_object('id', s.id, 'label', s.label, 'quantity', s.quantity,
+         (SELECT coalesce(json_agg(json_build_object('id', s.id, 'label', s.label, ${stock},
                    'weight', s.weight::float8, 'labour', s.labour, 'price', s.price) ORDER BY s.position), '[]')
             FROM product_sizes s WHERE s.product_id = p.id) AS sizes,
          (SELECT coalesce(json_agg(i.url ORDER BY i.position), '[]') FROM product_images i WHERE i.product_id = p.id) AS images,
          (SELECT coalesce(json_agg(c.collection_id), '[]') FROM collection_products c WHERE c.product_id = p.id) AS "collectionIds"
   FROM products p`;
+
+const FOR_OWNER = select("'quantity', s.quantity");
+/** The number of pieces does not leave the database for a visitor's page: nothing there can let it slip. */
+const FOR_VISITORS = `${select("'inStock', s.quantity > 0")} WHERE NOT p.hidden`;
+
+type VisibleProduct = Omit<Product, "sizes"> & { sizes: (Omit<Size, "quantity"> & { inStock: boolean })[] };
 
 /** Today's, and only today's: without them a piece says to ask. */
 export async function todaySellPrices(): Promise<Map<Material, number>> {
@@ -29,16 +35,16 @@ export async function todaySellPrices(): Promise<Map<Material, number>> {
 
 /** For the owner. */
 export async function listAllProducts(): Promise<Product[]> {
-  return (await db.query<Product>(`${SELECT} ORDER BY p.created_at DESC`)).rows;
+  return (await db.query<Product>(`${FOR_OWNER} ORDER BY p.created_at DESC`)).rows;
 }
 
 /** Field by field, so that nothing new on Product reaches a visitor unnoticed. */
-function toPublic(product: Product, sell: Map<Material, number>): PublicProduct {
+function toPublic(product: VisibleProduct, sell: Map<Material, number>): PublicProduct {
   const sizes = product.sizes.map((size) => ({
     id: size.id,
     label: size.label,
     weight: size.weight,
-    inStock: size.quantity > 0,
+    inStock: size.inStock,
     price: priceOf(product, size, sell),
   }));
   return {
@@ -65,7 +71,7 @@ function toPublic(product: Product, sell: Map<Material, number>): PublicProduct 
 /** For visitors. shortcut: reads every visible piece, page in SQL beyond about a thousand */
 export async function listPublicProducts(): Promise<PublicProduct[]> {
   const [{ rows }, sell] = await Promise.all([
-    db.query<Product>(`${SELECT} WHERE NOT p.hidden ORDER BY p.created_at DESC`),
+    db.query<VisibleProduct>(`${FOR_VISITORS} ORDER BY p.created_at DESC`),
     todaySellPrices(),
   ]);
   return rows.map((product) => toPublic(product, sell));
@@ -73,7 +79,7 @@ export async function listPublicProducts(): Promise<PublicProduct[]> {
 
 export async function getPublicProduct(code: number): Promise<PublicProduct | null> {
   const [{ rows }, sell] = await Promise.all([
-    db.query<Product>(`${SELECT} WHERE NOT p.hidden AND p.code = $1`, [code]),
+    db.query<VisibleProduct>(`${FOR_VISITORS} AND p.code = $1`, [code]),
     todaySellPrices(),
   ]);
   return rows[0] ? toPublic(rows[0], sell) : null;

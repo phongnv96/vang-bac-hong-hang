@@ -1,5 +1,21 @@
+import type { Metadata } from "next";
 import { ProductListContainer } from "@/features/products";
+import { readFilters } from "@/lib/product-filters";
+import { listPublicProducts } from "@/lib/products";
 
-export default function ProductListPage() {
-  return <ProductListContainer />;
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Trang sức tại tiệm - Vàng Bạc Hồng Hằng",
+  description: "Nhẫn, dây chuyền, lắc, bông tai vàng và bạc đang có tại Vàng Bạc Hồng Hằng, giá theo giá vàng hôm nay.",
+  alternates: { canonical: "/san-pham" },
+};
+
+export default async function ProductListPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [products, params] = await Promise.all([listPublicProducts(), searchParams]);
+  return <ProductListContainer products={products} filters={readFilters(params)} />;
 }
