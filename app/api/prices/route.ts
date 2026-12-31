@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { DEFAULT_PRICES } from "@/configs/prices";
 import { getCalendarDateString } from "@/lib/prices-date";
+import { adminRequired, isAdmin } from "@/lib/admin-session";
 
 function getTodayDate(): string {
   return getCalendarDateString();
@@ -30,6 +31,8 @@ export async function GET() {
 // POST — lưu/cập nhật giá ngày hôm nay
 export async function POST(request: Request) {
   try {
+    if (!(await isAdmin())) return adminRequired();
+
     const body = await request.json();
     const { prices } = body;
 

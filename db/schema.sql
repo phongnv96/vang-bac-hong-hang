@@ -41,15 +41,18 @@ ON CONFLICT (id) DO NOTHING;
 -- =============================================
 -- Bảng admin đăng nhập
 -- =============================================
+-- Tạo admin hoặc đổi mật khẩu: npm run admin:password -- <tên đăng nhập>
 CREATE TABLE admins (
-  id       UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  username TEXT NOT NULL UNIQUE,
-  password TEXT NOT NULL
+  id            UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  username      TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL -- scrypt, "muối:băm"
 );
 
--- Thêm admin mặc định
-INSERT INTO admins (username, password)
-VALUES ('phongnv', 'honghang@2026');
+CREATE TABLE admin_sessions (
+  token_hash TEXT PRIMARY KEY,
+  admin_id   UUID NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+  expires_at TIMESTAMPTZ NOT NULL
+);
 
 -- =============================================
 -- Bảng danh mục sản phẩm (Categories)

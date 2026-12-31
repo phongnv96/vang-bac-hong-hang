@@ -26,7 +26,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        sessionStorage.setItem("admin-logged-in", "true");
         onSuccess();
       } else {
         setError(data.error || "Đăng nhập thất bại");

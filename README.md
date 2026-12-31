@@ -27,6 +27,12 @@ cores key issue honghang --name web --parts accounts
 
 The client id has to allow `http://localhost:3000` as a JavaScript origin. Prices and the admin page work without all this.
 
+Make an admin for `/admin`, or change the password (it asks for it):
+
+```bash
+npm run admin:password -- <username>
+```
+
 Optional, 7 days of mock prices (overwrites the prices of those days):
 
 ```bash

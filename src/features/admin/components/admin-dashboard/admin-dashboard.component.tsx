@@ -88,6 +88,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
         }, 800);
       } else {
         alert("Lỗi: " + (data.error || "Không thể lưu"));
+        if (res.status === 401) onLogout();
       }
     } catch {
       alert("Lỗi kết nối server");
@@ -110,6 +111,7 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
         setTimeout(() => setTvSaved(false), 2000);
       } else {
         alert("Lỗi cấu hình TV: " + (data.error || "Không thể lưu"));
+        if (res.status === 401) onLogout();
       }
     } catch {
       alert("Lỗi kết nối server");
@@ -117,9 +119,10 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
     setTvLoading(false);
   }
 
-  function handleLogout() {
-    sessionStorage.removeItem("admin-logged-in");
-    onLogout();
+  async function handleLogout() {
+    const res = await fetch("/api/auth", { method: "DELETE" }).catch(() => null);
+    if (res?.ok) onLogout();
+    else alert("Chưa đăng xuất được, vui lòng thử lại");
   }
 
   return (

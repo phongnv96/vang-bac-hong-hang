@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { adminRequired, isAdmin } from "@/lib/admin-session";
 import { fetchTvDisplaySettings, normalizeTvDisplaySettings } from "@/lib/tv-display";
 
 const patchSchema = z.object({
@@ -22,6 +23,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    if (!(await isAdmin())) return adminRequired();
+
     const body = await request.json();
     const parsed = patchSchema.safeParse(body);
     if (!parsed.success) {
