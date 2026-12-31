@@ -27,7 +27,7 @@ export function OrderFormDialog({ productName }: OrderFormDialogProps) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px] bg-background border-border">
         <DialogHeader>
-          <DialogTitle className="font-serif text-2xl text-primary">Nhận Báo Giá</DialogTitle>
+          <DialogTitle className="heading text-4xl text-primary">Nhận Báo Giá</DialogTitle>
           <DialogDescription className="font-light text-muted-foreground/80">
             Vui lòng để lại thông tin, chuyên viên tư vấn của Hồng Hằng sẽ liên hệ báo giá và hỗ trợ bạn trong thời gian sớm nhất.
           </DialogDescription>

@@ -30,7 +30,7 @@ export function PhoneOnboardingView({
     <div className="min-h-screen flex items-center justify-center bg-theme px-4 py-10">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <h1 className="text-primary font-serif text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="heading text-primary text-5xl sm:text-6xl">
             Xin chào!
           </h1>
           <p className="text-muted-foreground text-base leading-relaxed max-w-sm mx-auto">

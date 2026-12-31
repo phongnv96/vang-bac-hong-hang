@@ -21,7 +21,7 @@ export function useAddTransactionForm(loadData: () => Promise<void>) {
       closeAddForm();
       await loadData();
     } catch (err) {
-      console.error("Failed to create transaction:", err);
+      alert(err instanceof Error ? err.message : "Có lỗi xảy ra, vui lòng thử lại");
     } finally {
       setFormSubmitting(false);
     }

@@ -4,7 +4,7 @@ export function AccountLoadingState() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-theme gap-6 px-4">
       <p
-        className="animate-pulse text-lg font-serif text-primary sm:text-2xl"
+        className="animate-pulse text-lg text-primary sm:text-2xl"
         aria-live="polite"
       >
         Đang tải...

@@ -2,7 +2,6 @@ export interface ProfileInfo {
   display_name: string | null;
   avatar_url: string | null;
   phone: string | null;
-  phone_verified: boolean;
   needs_phone: boolean;
 }
 
@@ -24,5 +23,5 @@ export function readProfileCookie(): ProfileInfo | null {
 }
 
 export function writeProfileCookie(profile: ProfileInfo): void {
-  document.cookie = `${COOKIE_NAME}=${encodeURIComponent(JSON.stringify(profile))}; path=/; max-age=86400; samesite=lax`;
+  document.cookie = `${COOKIE_NAME}=${encodeURIComponent(JSON.stringify(profile))}; path=/; max-age=2592000; samesite=lax`;
 }

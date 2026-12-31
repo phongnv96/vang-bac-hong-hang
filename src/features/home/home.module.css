@@ -1,0 +1,916 @@
+.home {
+  --velvet: #2f0912;
+  --velvet-deep: #21060d;
+  --gold: #e6b450;
+  --gold-light: #fbe3a6;
+  --blush: #fbeee6;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-x: clip;
+}
+
+/* ───── Stage: through the ring to today's price ───── */
+
+.journey {
+  position: relative;
+  height: 340svh;
+  margin-top: -5rem; /* the header lies over the velvet */
+}
+
+.stage {
+  --p: 0;
+  --board: clamp(0, (var(--p) - 0.34) / 0.16, 1);
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 66% 42%, #7a1a30 0%, transparent 70%),
+    linear-gradient(180deg, #3b0c18, var(--velvet-deep));
+}
+
+/* Comes in over the plain velvet, which stays where there is no WebGL */
+.silk {
+  position: absolute;
+  mask-image: linear-gradient(#000 82%, transparent);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s;
+}
+
+.stage[data-silk] .silk {
+  opacity: 1;
+}
+
+/* The nap of the velvet */
+.visit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .75 0 0 0 0 .75 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* One centred column at the foot of the stage; the rings take the space above it */
+.banner {
+  position: absolute;
+  z-index: 1; /* the rings never cover the buttons */
+  inset: auto clamp(1.25rem, 4vw, 4rem) 0;
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.75rem, 2.2svh, 1.5rem);
+  padding-bottom: clamp(1.5rem, 5svh, 3.25rem);
+  text-align: center;
+  opacity: calc(1 - clamp(0, (var(--p) - 0.06) / 0.14, 1));
+}
+
+.stage[data-past-offer] .banner {
+  visibility: hidden;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.nameLarge {
+  display: block;
+  font-size: min(14.4vw, 6rem, 12.5svh);
+  font-weight: 600;
+  line-height: 1.85; /* room for the pendant that takes its place */
+  color: var(--gold-light);
+  white-space: nowrap;
+}
+
+.word {
+  white-space: nowrap;
+}
+
+/* The necklace in the scene takes over */
+.stage[data-necklace] .nameLarge {
+  visibility: hidden;
+}
+
+/* Letters rise out of the cloth one after another. Backwards only: without animation they are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .letter {
+    display: inline-block;
+    animation: letter 1.1s var(--ease) backwards;
+    animation-delay: calc(900ms + var(--i) * 65ms);
+  }
+  .offer {
+    animation: settle 1.2s var(--ease) 700ms backwards;
+  }
+}
+
+@keyframes letter {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.32em);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+
+.offer {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1rem, 2.6svh, 1.625rem);
+}
+
+.offerText {
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  line-height: 1.3;
+}
+
+.offerText span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  position: relative;
+  overflow: hidden;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 200ms,
+    border-color 200ms,
+    color 200ms;
+}
+
+/* Satin gold with an engraved line, and light that runs over it on hover */
+.primary {
+  background: linear-gradient(175deg, #f7dfa2, #e9bd62 46%, #d6a145);
+  color: var(--velvet-deep);
+  outline: 1px solid #21060d4d;
+  outline-offset: -5px;
+}
+.primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, #fff8e6b3 50%, transparent 65%);
+  transform: translateX(-100%);
+}
+.primary:hover::before {
+  transform: translateX(100%);
+  transition: transform 700ms var(--ease);
+}
+.primary:active {
+  background: #d6a145;
+}
+.primary:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.secondary {
+  background: #21060db3;
+  border: 1px solid #e6b45099;
+  color: var(--gold-light);
+}
+.secondary:hover {
+  border-color: var(--gold-light);
+  background: #5a0f22;
+}
+
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  text-decoration: underline;
+  text-decoration-color: #e6b45080;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+  transition: text-decoration-color 200ms;
+}
+.quiet:hover {
+  text-decoration-color: currentColor;
+}
+
+.priceAnchor {
+  position: absolute;
+  top: 230svh;
+}
+
+/* The board is seen whole through the ring, never beside it */
+.opening {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  clip-path: circle(var(--opening, 150vmax));
+}
+
+.boardWrap {
+  width: min(100% - 2 * clamp(1.25rem, 4vw, 4rem), 58rem);
+  opacity: var(--board);
+  transform: scale(var(--fit, 1));
+  visibility: hidden; /* out of the tab order until it shows */
+}
+
+.stage[data-at-board] .boardWrap {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* ───── Price board ─────
+   A lacquered board in a gilt frame, set out from its middle: what the shop pays, the piece, what it asks */
+
+.board {
+  --corner: clamp(3.5rem, 7vw, 5.5rem);
+  --rule: linear-gradient(var(--gold), var(--gold));
+  /* As the nib writes: broad downwards, thin across */
+  --side: calc(var(--corner) * 0.036);
+  --top: calc(var(--corner) * 0.02);
+  position: relative;
+  padding: clamp(1.25rem, 4svh, 2.75rem) clamp(1rem, 5vw, 4.5rem) clamp(1.25rem, 4svh, 2.5rem);
+  border-radius: calc(var(--corner) * 0.5);
+  text-align: center;
+  /* The frame runs from corner to corner; the pen joins it there */
+  background:
+    var(--rule) 50% calc(var(--corner) * 0.0235) / calc(100% - 2 * var(--corner)) var(--top) no-repeat,
+    var(--rule) 50% calc(100% - var(--corner) * 0.0235) / calc(100% - 2 * var(--corner)) var(--top) no-repeat,
+    var(--rule) calc(var(--corner) * 0.0155) 50% / var(--side) calc(100% - 2 * var(--corner)) no-repeat,
+    var(--rule) calc(100% - var(--corner) * 0.0155) 50% / var(--side) calc(100% - 2 * var(--corner)) no-repeat,
+    radial-gradient(70% 90% at 50% 0, #4a0d1ccc, transparent) 50% / calc(100% - 0.5rem) calc(100% - 0.5rem) no-repeat,
+    linear-gradient(#17040ab3, #17040ab3) 50% / calc(100% - 0.5rem) calc(100% - 0.5rem) no-repeat;
+}
+
+.corner {
+  --nib: 2.2px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--corner);
+  height: var(--corner);
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.corner:nth-of-type(2n) {
+  left: auto;
+  right: 0;
+  scale: -1 1;
+}
+.corner:nth-of-type(n + 3) {
+  top: auto;
+  bottom: 0;
+  scale: 1 -1;
+}
+.corner:nth-of-type(4) {
+  scale: -1 -1;
+}
+
+.boardHead {
+  margin-bottom: clamp(0.75rem, 2.5svh, 1.5rem);
+}
+.boardHead svg {
+  margin-inline: auto;
+}
+
+.prices {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.prices thead th:not(:nth-child(2)) {
+  width: 28%;
+}
+
+.prices thead th {
+  padding-bottom: 0.25rem;
+  font-weight: 500;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  color: var(--gold-light);
+}
+
+.prices tbody :is(th, td) {
+  padding: clamp(0.375rem, 1.2svh, 0.75rem) 0;
+  vertical-align: baseline;
+}
+
+/* Hairlines that fade towards the frame, so that the rows hang on the middle */
+.prices tbody tr {
+  background: linear-gradient(90deg, transparent, #a97a35 30% 70%, transparent) top / 100% 1px no-repeat;
+}
+
+.prices tbody th {
+  font-size: clamp(min(1.125rem, 4.6vw), 2.4vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.prices td {
+  font-size: clamp(min(1.0625rem, 4.3vw), 2.8vw, 2.25rem);
+  font-weight: 600;
+}
+
+.prices td:last-child {
+  color: var(--gold);
+}
+
+/* No price yet: what there is to ask for, instead of a table of dashes */
+.unposted {
+  display: grid;
+  max-width: 38rem;
+  margin-inline: auto;
+  gap: 0.25rem 1rem;
+  padding-block: clamp(0.5rem, 2svh, 1.25rem);
+  font-size: clamp(1.375rem, 2.6vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.boardFoot {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.75rem, 2.2svh, 1.25rem);
+  margin-top: clamp(0.75rem, 2.5svh, 1.5rem);
+  text-wrap: balance;
+}
+
+/* ───── Sections ───── */
+
+.section {
+  padding: clamp(5rem, 11vw, 10rem) clamp(1.25rem, 4vw, 4rem);
+}
+
+.lead {
+  max-width: 38rem;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* Jewellery */
+
+.pieces {
+  background: var(--velvet-deep);
+}
+
+.piecesHead {
+  display: grid;
+  gap: 1.5rem 4rem;
+  align-items: end;
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.wall {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 5rem) clamp(1.25rem, 2.6vw, 2.75rem);
+}
+
+.piece {
+  display: block;
+}
+
+.pieceFrame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+
+.pieceFrame img {
+  object-fit: cover;
+  transition: transform 1200ms var(--ease);
+}
+
+.piece:hover img {
+  transform: scale(1.035);
+}
+
+.pieceName {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  font-size: clamp(2rem, 2.9vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.pieceName svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--gold);
+  --icon-light: var(--gold-light);
+  --icon-line: 0.95;
+}
+
+.pieceName::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e6b45059;
+  transform-origin: left;
+  transition: background-color 300ms;
+}
+
+.piece:hover .pieceName::after {
+  background: var(--gold);
+}
+
+.note {
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+  color: #d3aeaa;
+}
+
+/* The shop: one field of gold */
+
+.shop {
+  display: grid;
+  background:
+    radial-gradient(90% 120% at 85% 0%, #fbeac0 0%, transparent 60%),
+    linear-gradient(160deg, #efcf8b, #dcae58);
+  color: var(--velvet-deep);
+  scroll-margin-top: 5rem;
+}
+
+.shopPhoto {
+  position: relative;
+  min-height: 70vw;
+  margin: 0;
+  overflow: hidden;
+}
+
+.shopPhoto img {
+  object-fit: cover;
+}
+
+.shopPhoto figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3rem 1.25rem 1rem;
+  font-size: 0.9375rem;
+  color: var(--blush);
+  background: linear-gradient(transparent, #21060dcc);
+}
+
+.services {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.services > div {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  column-gap: clamp(1.25rem, 2vw, 2rem);
+  padding: 1.75rem 0;
+  border-top: 1px solid #21060d40;
+}
+
+.services svg {
+  grid-row: span 2;
+  width: 4rem;
+  height: 4rem;
+  --icon-line: 0.75;
+  --icon-light: #8a1f36;
+}
+
+.services dt {
+  font-size: clamp(1.875rem, 2.5vw, 2.375rem);
+  line-height: 1.25;
+}
+
+.services dd {
+  margin-top: 0.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  max-width: 32rem;
+}
+
+/* Ledger: an open account book, the invitation on the left page and a sample entry on the right */
+
+.ledger {
+  background: var(--velvet);
+}
+
+.book {
+  display: grid;
+  max-width: 78rem;
+  margin-inline: auto;
+  filter: drop-shadow(0 1.75rem 2rem #0000008c);
+}
+
+.page {
+  --ink: #3b0c18;
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.75rem;
+  padding: 2.5rem 1.5rem;
+  color: var(--ink);
+}
+
+.page :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* The sheet, and below it the gilt edges of the pages under it */
+.page::before,
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #fdf3dd, #f3e0b8);
+}
+
+.page::after {
+  z-index: -2;
+  top: 0.625rem;
+  bottom: -0.625rem;
+  background: repeating-linear-gradient(180deg, #d9a648 0 1px, #8a5a1c 1px 3px);
+}
+
+.page:first-child::after {
+  display: none;
+}
+
+/* On a narrow screen the book lies with its fold across */
+.page:first-child::before {
+  background: linear-gradient(0deg, #6b3a1466, transparent 12%), linear-gradient(180deg, #fdf3dd, #f3e0b8);
+}
+
+.sample {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.sample caption {
+  padding-bottom: 1rem;
+  text-align: left;
+}
+
+.sample th,
+.sample td {
+  padding: 1.125rem 0;
+  border-top: 1px solid #a97a35;
+  text-align: right;
+  font-size: min(1.125rem, 4.4vw);
+  font-weight: 700;
+}
+
+.sample th {
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* The result, closed with a double line as in a real account book */
+.sample tr:last-child > * {
+  border-bottom: 4px double #a97a35;
+  color: #17603a;
+  font-size: min(1.375rem, 5.6vw);
+}
+
+/* Visit */
+
+.visit {
+  position: relative;
+  background: linear-gradient(180deg, #5a0f22, var(--velvet-deep));
+}
+
+.phone {
+  display: inline-block;
+  margin: 1.75rem 0 2rem -0.03em;
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
+  color: var(--gold);
+  white-space: nowrap;
+  transition: color 200ms;
+}
+
+.phone:hover {
+  color: var(--gold-light);
+}
+
+.visit .actions {
+  margin-top: 2.5rem;
+}
+
+.tag {
+  display: none;
+}
+
+.visit address {
+  font-style: normal;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  line-height: 1.5;
+}
+
+.thread circle {
+  fill: #3b0c18;
+  stroke: #b57f2d;
+  stroke-width: 3;
+}
+
+/* Cut corners and an eyelet, as on the tag of a ring. The gold behind shows as its edge. */
+.card {
+  position: relative;
+  padding: 4rem 2rem 1.75rem;
+  text-align: center;
+  font-size: 1.25rem;
+  color: #3b0c18;
+  filter: drop-shadow(0 1.5rem 1.5rem #0000008c);
+}
+
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(160deg, #fdf3dd, #f3e0b8);
+  clip-path: polygon(22% 0, 78% 0, 100% 15%, 100% 100%, 0 100%, 0 15%);
+}
+
+.card::before {
+  inset: -3px;
+  z-index: -2;
+  background: linear-gradient(160deg, #f7dfa2, #b57f2d);
+}
+
+.card > :first-child {
+  font-size: 2.75rem;
+  line-height: 1.2;
+  color: #8a1f36;
+}
+
+.qr {
+  width: 100%;
+  margin: 1rem 0 1.25rem;
+}
+
+@media (min-width: 860px) {
+  .unposted {
+    grid-template-columns: 1fr 1fr;
+  }
+  .piecesHead {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .wall {
+    grid-template-columns: repeat(12, 1fr);
+    align-items: start;
+  }
+  .piece:nth-child(1) {
+    grid-column: 1 / 9;
+  }
+  .piece:nth-child(1) .pieceFrame {
+    aspect-ratio: 3 / 2;
+  }
+  .piece:nth-child(2) {
+    grid-column: 9 / -1;
+    margin-top: 9vw;
+  }
+  .piece:nth-child(3) {
+    grid-column: 2 / 6;
+  }
+  .piece:nth-child(4) {
+    grid-column: 6 / -1;
+    margin-top: 6vw;
+  }
+  .piece:nth-child(4) .pieceFrame {
+    aspect-ratio: 3 / 2;
+  }
+  .shop {
+    grid-template-columns: 5fr 7fr;
+  }
+  .shopPhoto {
+    min-height: 0;
+  }
+  .book {
+    grid-template-columns: 1fr 1fr;
+    perspective: 140rem;
+  }
+  .page {
+    padding: clamp(4rem, 7vw, 6.5rem) clamp(2.5rem, 5vw, 5rem);
+  }
+  .sample :is(th, td) {
+    font-size: clamp(1.125rem, 1.7vw, 1.5rem);
+  }
+  .sample tr:last-child > * {
+    font-size: clamp(1.375rem, 2.7vw, 2.375rem);
+  }
+  .visit {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    overflow: clip; /* the thread comes from above */
+  }
+  .tag {
+    display: block;
+    position: relative;
+    width: min(100%, 20rem);
+    margin-inline: auto;
+    transform: rotate(-3deg);
+    transform-origin: 50% -22rem;
+  }
+  .thread {
+    position: absolute;
+    bottom: calc(100% - 2.75rem);
+    left: 50%;
+    height: 24rem;
+    translate: -50%;
+    z-index: 1;
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.5;
+  }
+  .page::before,
+  .page::after,
+  .page:first-child::after {
+    display: block;
+    mask: var(--sheet) center / 100% 100% no-repeat;
+  }
+  /* Both sheets sink into the spine */
+  .page:first-child {
+    --sheet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 4.5C25 .5 72 -2 100 5V100C72 93 25 95.5 0 99.500z'/%3E%3C/svg%3E");
+    transform-origin: right;
+  }
+  .page:last-child {
+    --sheet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 4.500C75 .5 28 -2 0 5V100C28 93 75 95.500 100 99.500z'/%3E%3C/svg%3E");
+    transform-origin: left;
+  }
+  .page:first-child::before {
+    background:
+      linear-gradient(270deg, #6b3a1499, #a9702e40 7%, transparent 24%),
+      linear-gradient(180deg, #fdf3dd, #f3e0b8);
+  }
+  .page:last-child::before {
+    background:
+      linear-gradient(90deg, #6b3a1499, #a9702e40 7%, transparent 24%),
+      linear-gradient(180deg, #fdf3dd, #f3e0b8);
+  }
+}
+
+@media (max-width: 859px) {
+  .journey {
+    margin-top: -4rem;
+  }
+  .stage {
+    background:
+      radial-gradient(90% 50% at 50% 56%, #7a1a30 0%, transparent 72%),
+      linear-gradient(180deg, #3b0c18, var(--velvet-deep));
+  }
+  .offer {
+    justify-items: stretch;
+    gap: 1.125rem;
+  }
+  .offerText {
+    font-size: min(1.75rem, 7.2vw);
+  }
+  .actions {
+    flex: auto;
+  }
+  .actions > * {
+    flex: 1 1 auto;
+    padding: 0 1rem;
+  }
+}
+
+/* Photographs open once, like a case. Browsers without view timelines show them open. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .opens {
+      animation: open linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 38%;
+    }
+    /* The book is opened flat as it comes up */
+    @media (min-width: 860px) {
+      .page {
+        animation: open-left linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 40%;
+      }
+      .page:last-child {
+        animation-name: open-right;
+      }
+    }
+    /* The tag swings out on its thread */
+    .tag {
+      animation: dangle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+    @keyframes dangle {
+      from {
+        transform: rotate(13deg);
+      }
+      35% {
+        transform: rotate(-9deg);
+      }
+      65% {
+        transform: rotate(2deg);
+      }
+    }
+    @keyframes open-left {
+      from {
+        transform: rotateY(48deg);
+      }
+    }
+    @keyframes open-right {
+      from {
+        transform: rotateY(-48deg);
+      }
+    }
+    @keyframes open {
+      from {
+        clip-path: inset(18% 22%);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+  }
+}
+
+/* Without scroll choreography: the name with a still ring, then the board below it */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .primary::before {
+    display: none;
+  }
+  .piece:hover img {
+    transform: none;
+  }
+  .journey {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+    padding-top: 100svh; /* for the banner; the board follows */
+    overflow: visible;
+  }
+  .canvas,
+  .silk {
+    height: 100svh;
+  }
+  .banner {
+    bottom: calc(100% - 100svh);
+  }
+  .opening {
+    position: relative;
+    clip-path: none;
+  }
+  .boardWrap {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    padding-block: 5rem;
+  }
+  .priceAnchor {
+    top: 100svh;
+  }
+}

@@ -55,8 +55,8 @@ export function ProductListContainer() {
           <Badge variant="outline" className="mb-4 text-primary border-primary/30 uppercase tracking-widest text-xs">
             Trang Sức Cao Cấp
           </Badge>
-          <h1 className="font-serif text-4xl md:text-6xl font-bold text-foreground mb-6">
-            Bộ Sưu Tập Nổi Bật
+          <h1 className="heading text-6xl md:text-8xl text-foreground mb-6">
+            Bộ sưu tập nổi bật
           </h1>
           <p className="text-muted-foreground font-light leading-relaxed">
             Mỗi chế tác là một tác phẩm nghệ thuật, kết hợp giữa kỹ thuật kim hoàn truyền thống và hơi thở thời đại mới.
@@ -100,7 +100,7 @@ export function ProductListContainer() {
                   <span>{product.category}</span>
                   <span className="text-primary">{product.material}</span>
                 </div>
-                <h3 className="font-serif text-xl font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                <h3 className="text-xl font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                   {product.name}
                 </h3>
                 <div className="pt-4 border-t border-border mt-auto flex items-center text-primary text-sm tracking-wide font-medium">

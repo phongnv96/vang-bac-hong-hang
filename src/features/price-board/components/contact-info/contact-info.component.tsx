@@ -1,3 +1,4 @@
+import { SHOP_PHONE } from "@/configs/contact";
 import styles from "./styles.module.css";
 
 export function ContactInfo() {
@@ -6,7 +7,7 @@ export function ContactInfo() {
       <div>
         Liên hệ:{" "}
         <span className={`font-black text-contact-val ${styles.value}`}>
-          0977975626
+          {SHOP_PHONE}
         </span>
       </div>
       <div className={`font-normal hidden sm:block ${styles.separator}`}>|</div>

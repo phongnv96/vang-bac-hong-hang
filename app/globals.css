@@ -38,8 +38,6 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-heading), ui-serif, Georgia, serif;
-  --font-price-board: var(--font-roboto-condensed), "Roboto Condensed", sans-serif;
 }
 
 /* 2. Set token values per theme */
@@ -214,4 +212,59 @@ body {
   .animate-row-slide {
     animation: none;
   }
+}
+
+/* The text face draws small letters small, and its figures dance up and down unless told not to */
+body {
+  font-style: italic;
+  font-weight: 500;
+  font-size-adjust: 0.48;
+  font-variant-numeric: lining-nums;
+}
+
+/* Names, headings and accents: one weight and joined letters, so no made-up bold, no capitals, no spacing */
+.heading {
+  font-family: var(--font-hand), cursive;
+  font-style: normal;
+  font-weight: 400 !important;
+  font-synthesis: none;
+  font-size-adjust: none;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  text-wrap: balance;
+}
+
+/* A touch of weight, or the thin strokes fade on the gold field. Headings with a rim bring their own. */
+:where(.heading) {
+  -webkit-text-stroke: 0.014em currentColor;
+}
+
+/* ===================================================================
+   SHOP PAGES — velvet of the logo, polished gold
+   =================================================================== */
+.theme-shop {
+  --color-background: #21060d;
+  --color-foreground: #fbeee6;
+  --color-card: #2e0a13;
+  --color-card-foreground: #fbeee6;
+  --color-secondary: #3f0f1b;
+  --color-secondary-foreground: #f0c566;
+  --color-muted-foreground: #d3aeaa;
+  --color-primary: #e6b450;
+  --color-primary-foreground: #21060d;
+  --color-border: #5f2a2e;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+}
+
+.theme-shop ::selection {
+  background: #e6b450;
+  color: #21060d;
+}
+
+.theme-shop :focus-visible {
+  outline: 2px solid #fbe3a6;
+  outline-offset: 3px;
 }

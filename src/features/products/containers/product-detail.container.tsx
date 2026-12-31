@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Check, ShieldCheck, Phone } from "lucide-react";
+import { ZALO_URL } from "@/configs/contact";
+import { ArrowLeft, Check, ShieldCheck, MessageCircle } from "lucide-react";
 import { Product } from "../types";
 import { OrderFormDialog } from "../components/order-form-dialog";
 import { ReviewSection } from "../components/review-section";
@@ -74,7 +75,7 @@ export function ProductDetailContainer({ id }: { id: string }) {
               </Badge>
             </div>
             
-            <h1 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-4">
+            <h1 className="heading text-5xl md:text-6xl leading-tight text-foreground mb-4">
               {MOCK_PRODUCT.name}
             </h1>
             
@@ -107,7 +108,7 @@ export function ProductDetailContainer({ id }: { id: string }) {
             </div>
 
             <div className="mb-8">
-              <h3 className="font-serif text-xl font-semibold mb-3">Mô tả sản phẩm</h3>
+              <h3 className="heading text-3xl mb-3">Mô tả sản phẩm</h3>
               <p className="text-muted-foreground font-light text-sm leading-relaxed whitespace-pre-wrap">
                 {MOCK_PRODUCT.description}
               </p>
@@ -124,9 +125,11 @@ export function ProductDetailContainer({ id }: { id: string }) {
             {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-4">
               <OrderFormDialog productName={MOCK_PRODUCT.name} />
-              <Button size="lg" variant="outline" className="flex-1 border-primary text-primary h-14 text-sm tracking-widest uppercase font-semibold rounded-none hover:bg-primary/10 hover:text-primary">
-                <Phone className="w-4 h-4 mr-2" />
-                GỌI QUA ZALO
+              <Button asChild size="lg" variant="outline" className="flex-1 border-primary text-primary h-14 text-sm tracking-widest uppercase font-semibold rounded-none hover:bg-primary/10 hover:text-primary">
+                <a href={ZALO_URL} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  NHẮN QUA ZALO
+                </a>
               </Button>
             </div>
             

@@ -26,7 +26,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        sessionStorage.setItem("admin-logged-in", "true");
         onSuccess();
       } else {
         setError(data.error || "Đăng nhập thất bại");
@@ -41,7 +40,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     <div className="bg-theme min-h-screen flex items-center justify-center">
       <div className={`rounded-2xl ${styles.loginBox}`}>
         <div className="text-center mb-[4vh]">
-          <h1 className={`animate-shimmer uppercase font-black tracking-wider text-title mb-[1vh] ${styles.title}`}>
+          <h1 className={`animate-shimmer heading text-title mb-[1vh] ${styles.title}`}>
             Hồng Hằng
           </h1>
           <p className="uppercase tracking-widest color-gold text-sub">
@@ -60,7 +59,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
               onChange={(e) => { setUsername(e.target.value); setError(""); }}
               placeholder="Nhập tên đăng nhập..."
               autoFocus
-              className={`${styles.inputPrice} w-full text-price color-gold-light`}
+              className={`${styles.inputPrice} w-full text-sub color-gold-light`}
             />
           </div>
           <div className="flex flex-col gap-[1vh]">
@@ -73,7 +72,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setError(""); }}
                 placeholder="Nhập mật khẩu..."
-                className={`${styles.inputPrice} w-full text-price color-gold-light pr-[5vw]`}
+                className={`${styles.inputPrice} w-full text-sub color-gold-light pr-[5vw]`}
               />
               <button
                 type="button"

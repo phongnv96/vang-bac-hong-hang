@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/db";
 import {
   type ChartField,
   type TvDisplaySettings,
@@ -33,15 +33,15 @@ export function normalizeTvDisplaySettings(row: Record<string, unknown> | null):
 }
 
 export async function fetchTvDisplaySettings(): Promise<TvDisplaySettings> {
-  const { data, error } = await supabase
-    .from("tv_display_settings")
-    .select("chart_days, chart_row_index, chart_field, slide_interval_sec")
-    .eq("id", ROW_ID)
-    .maybeSingle();
-
-  if (error || !data) {
+  try {
+    const { rows } = await db.query(
+      "SELECT chart_days, chart_row_index, chart_field, slide_interval_sec FROM tv_display_settings WHERE id = $1",
+      [ROW_ID]
+    );
+    return normalizeTvDisplaySettings(rows[0] ?? null);
+  } catch (error) {
+    // The TV board keeps running on defaults when the database is down
+    console.error("[fetchTvDisplaySettings]", error);
     return { ...DEFAULT_TV_DISPLAY_SETTINGS };
   }
-
-  return normalizeTvDisplaySettings(data as Record<string, unknown>);
 }

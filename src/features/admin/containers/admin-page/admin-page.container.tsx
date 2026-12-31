@@ -5,14 +5,16 @@ import { LoginForm } from "../../components/login-form";
 import { AdminDashboard } from "../../components/admin-dashboard";
 
 export function AdminPage() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const session = sessionStorage.getItem("admin-logged-in");
-    if (session === "true") {
-      setIsLoggedIn(true);
-    }
+    fetch("/api/auth")
+      .then((res) => res.json())
+      .then((data) => setIsLoggedIn(data.loggedIn === true))
+      .catch(() => setIsLoggedIn(false));
   }, []);
+
+  if (isLoggedIn === null) return <div className="bg-theme min-h-screen" />;
 
   if (!isLoggedIn) {
     return <LoginForm onSuccess={() => setIsLoggedIn(true)} />;

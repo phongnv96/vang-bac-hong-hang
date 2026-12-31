@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/db";
 import { DEFAULT_PRICES } from "@/configs/prices";
 import {
   buildDailyChartSeries,
@@ -29,25 +29,24 @@ async function queryHistoryData(chartDays: number) {
   const extKey = getCalendarDateString(extStart);
   const todayKey = getCalendarDateString(today);
 
-  const [{ data: snapData, error: snapErr }, { data: goldData, error: goldErr }] = await Promise.all([
-    supabase
-      .from("gold_price_snapshots")
-      .select("recorded_at, prices")
-      .gte("recorded_at", extStart.toISOString())
-      .order("recorded_at", { ascending: true }),
-    supabase
-      .from("gold_prices")
-      .select("date, prices")
-      .gte("date", extKey)
-      .lte("date", todayKey)
-      .order("date", { ascending: true }),
+  // allSettled: one failing query must not blank the TV board
+  const [snaps, gold] = await Promise.allSettled([
+    db.query<SnapshotRow>(
+      "SELECT recorded_at, prices FROM gold_price_snapshots WHERE recorded_at >= $1 ORDER BY recorded_at",
+      [extStart]
+    ),
+    // date::text, pg would otherwise return a Date
+    db.query<GoldPriceDayRow>(
+      "SELECT date::text, prices FROM gold_prices WHERE date BETWEEN $1 AND $2 ORDER BY date",
+      [extKey, todayKey]
+    ),
   ]);
 
   return {
-    snapshots: (snapData ?? []) as SnapshotRow[],
-    goldPriceDays: (goldData ?? []) as GoldPriceDayRow[],
-    snapErr,
-    goldErr,
+    snapshots: snaps.status === "fulfilled" ? snaps.value.rows : [],
+    goldPriceDays: gold.status === "fulfilled" ? gold.value.rows : [],
+    snapErr: snaps.status === "rejected" ? snaps.reason : null,
+    goldErr: gold.status === "rejected" ? gold.reason : null,
   };
 }
 
