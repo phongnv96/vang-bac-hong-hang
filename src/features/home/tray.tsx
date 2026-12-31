@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { GiltFrame } from "@/components/brand/gilt-frame";
 import { SectionTitle } from "@/components/brand/section-title";
 import { KINDS } from "@/configs/products";
 import { PriceText } from "@/features/products/components/price-text";
@@ -23,7 +24,15 @@ export interface TrayProps {
   count: number;
 }
 
-/** A jeweller's tray as it is laid on the counter: many small pieces at once. Pointing at a kind leaves only its pieces lit, pointing at a piece brings up its label. */
+/** Where in the small picture the mouse is, for the light over the large one. */
+function follow({ clientX, clientY, currentTarget }: PointerEvent<HTMLElement>) {
+  const { left, top, width, height } = currentTarget.getBoundingClientRect();
+  currentTarget.parentElement!.style.setProperty("--x", ((clientX - left) / width).toFixed(3));
+  currentTarget.parentElement!.style.setProperty("--y", ((clientY - top) / height).toFixed(3));
+}
+
+/** A jeweller's tray as it is laid on the counter: many small pieces at once. Pointing at a kind leaves only its pieces lit,
+ * pointing at a piece brings it up beside. */
 export function Tray({ pieces, kinds, count }: TrayProps) {
   const [lit, setLit] = useState<Kind | null>(null);
   const [held, setHeld] = useState(""); // its photographs are only fetched once it is pointed at
@@ -35,7 +44,7 @@ export function Tray({ pieces, kinds, count }: TrayProps) {
         <p className={styles.lead}>{count} mẫu đang có tại tiệm. Bấm vào một món để xem kỹ, hoặc chọn theo loại.</p>
       </div>
 
-      <div className={styles.side}>
+      <GiltFrame className={styles.side}>
         <ul className={styles.tray}>
           {pieces.map((piece) => (
             <li key={piece.href} data-off={(lit && piece.kind !== lit) || undefined}>
@@ -44,11 +53,12 @@ export function Tray({ pieces, kinds, count }: TrayProps) {
                 aria-label={piece.name}
                 aria-describedby={`the-${piece.href}`}
                 onPointerEnter={(event) => event.pointerType === "mouse" && setHeld(piece.href)}
+                onPointerMove={follow}
                 onFocus={() => setHeld(piece.href)}
               >
                 <Image src={piece.images[0]} alt="" fill sizes="(min-width: 860px) 16vw, 32vw" />
               </Link>
-              <div id={`the-${piece.href}`} className={styles.label}>
+              <GiltFrame id={`the-${piece.href}`} className={styles.label}>
                 <div className={styles.photos}>
                   {held === piece.href &&
                     piece.images.map((src) => (
@@ -57,7 +67,7 @@ export function Tray({ pieces, kinds, count }: TrayProps) {
                       </span>
                     ))}
                 </div>
-                <div>
+                <div className={styles.facts}>
                   <p className={styles.name}>{piece.name}</p>
                   {piece.weight && <p className={styles.weight}>{piece.weight}</p>}
                   <dl>
@@ -70,11 +80,11 @@ export function Tray({ pieces, kinds, count }: TrayProps) {
                   </dl>
                   <PriceText from={piece.from} />
                 </div>
-              </div>
+              </GiltFrame>
             </li>
           ))}
         </ul>
-      </div>
+      </GiltFrame>
 
       <div className={styles.kinds}>
         <ul>

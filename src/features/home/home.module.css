@@ -199,52 +199,11 @@
 }
 
 /* ───── Price board ─────
-   A lacquered board in a gilt frame, set out from its middle: what the shop pays, the piece, what it asks */
+   In a gilt frame (gilt-frame.tsx), set out from its middle: what the shop pays, the piece, what it asks */
 
 .board {
-  --corner: clamp(3.5rem, 7vw, 5.5rem);
-  --rule: linear-gradient(var(--gold), var(--gold));
-  /* As the nib writes: broad downwards, thin across */
-  --side: calc(var(--corner) * 0.036);
-  --top: calc(var(--corner) * 0.02);
-  position: relative;
   padding: clamp(1.25rem, 4svh, 2.75rem) clamp(1rem, 5vw, 4.5rem) clamp(1.25rem, 4svh, 2.5rem);
-  border-radius: calc(var(--corner) * 0.5);
   text-align: center;
-  /* The frame runs from corner to corner; the pen joins it there */
-  background:
-    var(--rule) 50% calc(var(--corner) * 0.0235) / calc(100% - 2 * var(--corner)) var(--top) no-repeat,
-    var(--rule) 50% calc(100% - var(--corner) * 0.0235) / calc(100% - 2 * var(--corner)) var(--top) no-repeat,
-    var(--rule) calc(var(--corner) * 0.0155) 50% / var(--side) calc(100% - 2 * var(--corner)) no-repeat,
-    var(--rule) calc(100% - var(--corner) * 0.0155) 50% / var(--side) calc(100% - 2 * var(--corner)) no-repeat,
-    radial-gradient(70% 90% at 50% 0, #4a0d1ccc, transparent) 50% / calc(100% - 0.5rem) calc(100% - 0.5rem) no-repeat,
-    linear-gradient(#17040ab3, #17040ab3) 50% / calc(100% - 0.5rem) calc(100% - 0.5rem) no-repeat;
-}
-
-.corner {
-  --nib: 2.2px;
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--corner);
-  height: var(--corner);
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1;
-  stroke-linecap: round;
-}
-.corner:nth-of-type(2n) {
-  left: auto;
-  right: 0;
-  scale: -1 1;
-}
-.corner:nth-of-type(n + 3) {
-  top: auto;
-  bottom: 0;
-  scale: 1 -1;
-}
-.corner:nth-of-type(4) {
-  scale: -1 -1;
 }
 
 .boardHead {

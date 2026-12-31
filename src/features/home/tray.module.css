@@ -1,4 +1,4 @@
-/* A jeweller's tray on the counter: velvet slots in a gilt rim */
+/* A jeweller's tray on the counter: slots in the frame of the price board */
 
 .counter {
   display: grid;
@@ -22,11 +22,10 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.375rem;
-  padding: 0.625rem;
-  background: linear-gradient(160deg, #5a0f22, #2f0912 60%);
-  border: 0.1875rem solid;
-  border-image: linear-gradient(160deg, #fbe3a6, #d6a145 40%, #7d4f17 75%, #e6b450) 1;
-  filter: drop-shadow(0 1.75rem 1.75rem #0000008c);
+}
+/* Clear of the curls in the corners */
+.side {
+  padding: clamp(1.625rem, 3.2vw, 2.5rem);
 }
 
 .tray li {
@@ -57,16 +56,11 @@
 }
 .tray img {
   object-fit: cover;
-  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .tray a:hover::after,
 .tray a:focus-visible::after {
   box-shadow: inset 0 0 0 2px #fbe3a6;
 }
-.tray a:hover img {
-  transform: scale(1.08);
-}
-
 /* A finger opens the piece itself: the label is for the mouse and the keyboard, on wide screens */
 .label {
   display: none;
@@ -128,7 +122,6 @@
   .tray {
     grid-template-columns: repeat(6, 1fr);
     gap: 0.625rem;
-    padding: 1rem;
   }
   .kinds {
     margin-top: 2.25rem;
@@ -145,29 +138,27 @@
     left: calc(100% + 0.625rem);
     display: grid;
     grid-template-columns: 1.1fr 1fr;
-    gap: 1.25rem;
+    gap: 1.5rem;
     width: calc(300% + 1.25rem);
     min-height: max(19rem, min(26rem, 29.5vw)); /* tall enough to see the whole piece */
-    padding: 1rem;
-    background: #17040a;
-    border: 1px solid #e6b450;
+    padding: 1.625rem;
+    --frame-corner: 3.5rem;
+    --frame-ground: #17040a;
     box-shadow: 0 1.5rem 2.5rem #000000b3;
     text-align: left;
     pointer-events: none; /* or it would stand in the way of the pieces under it */
     visibility: hidden;
     opacity: 0;
-    transform: translateX(-0.5rem);
     transition:
       opacity 160ms,
-      transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
       visibility 160ms;
   }
   .tray li:nth-child(6n + 4) .label,
   .tray li:nth-child(6n + 5) .label,
   .tray li:nth-child(6n) .label {
+    --from: 100%; /* it opens from the side of its slot */
     right: calc(100% + 0.625rem);
     left: auto;
-    transform: translateX(0.5rem);
   }
   /* The last row looks upwards */
   .tray li:nth-child(n + 7):nth-last-child(-n + 6) .label {
@@ -180,7 +171,6 @@
   .tray li:is(:hover, :focus-within) .label {
     visibility: visible;
     opacity: 1;
-    transform: none;
     transition-delay: 120ms; /* not for every piece the mouse only passes */
   }
 
@@ -200,8 +190,20 @@
     grid-column: 1 / -1;
     aspect-ratio: auto;
   }
-  .tray .label img {
-    transform: none;
+
+  /* The lamp over the counter: its light goes over the large photograph as the mouse goes over the small one, and the metal
+     answers. Overlay hides nothing: it only makes light parts lighter. */
+  .photos > :first-child::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at calc(var(--x, 0.5) * 100%) calc(var(--y, 0.5) * 100%), #fff1c9, transparent 45%);
+    mix-blend-mode: overlay;
+    opacity: 0;
+    transition: opacity 400ms 500ms;
+  }
+  .tray li:hover .photos > :first-child::after {
+    opacity: 0.75;
   }
 
   .name {
@@ -252,6 +254,59 @@
   }
 }
 
+/* Pointing at a piece: the others step back, the pen writes the corners of the frame, the picture opens like an iris from the
+   side of its slot, and the rest is laid out after it. All within 800 ms. */
+@media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .tray:has(li:is(:hover, :focus-within)) li:not(:hover, :focus-within) {
+    opacity: 0.4;
+  }
+  .tray li:is(:hover, :focus-within) .label {
+    & > svg path {
+      animation: write 620ms 120ms cubic-bezier(0.5, 0, 0.2, 1) both;
+    }
+    & .photos > :first-child {
+      animation: iris 620ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    & .photos > :not(:first-child),
+    & .facts > *,
+    & .facts dl > div {
+      animation: deal 420ms 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    & .photos > :nth-child(3),
+    & .facts dl > div:nth-child(2) {
+      animation-delay: 320ms;
+    }
+    & .photos > :nth-child(4),
+    & .facts dl > div:nth-child(n + 3) {
+      animation-delay: 380ms;
+    }
+  }
+}
+@keyframes write {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes iris {
+  from {
+    clip-path: circle(0% at var(--from, 0%) 50%);
+  }
+  to {
+    clip-path: circle(150% at var(--from, 0%) 50%);
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
 /* The pieces are laid into their slots, once */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -271,11 +326,5 @@
 @media (prefers-reduced-motion: reduce) {
   .label {
     transition: none;
-  }
-  .tray img {
-    transition: none;
-  }
-  .tray a:hover img {
-    transform: none;
   }
 }
