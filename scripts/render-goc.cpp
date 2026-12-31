@@ -1,6 +1,7 @@
 // Draws the pieces of public/goc: a path tracer over distance functions, run by hand when a picture has to change.
 //   g++ -Ofast -march=native -std=c++17 -pthread scripts/render-goc.cpp -o /tmp/render-goc
 //   /tmp/render-goc <rings|kieng|chain|baby> 1200 100 out.rgba   (size, samples; raw RGBA, straight alpha)
+// The necklace is only seen near its pendant: let its chain fade out over the top quarter.
 // Then trim it and lay it on a 640 x 640 square, sized by eye against the other three, and save it as webp with sharp.
 #include <cmath>
 #include <cstdio>
@@ -81,11 +82,11 @@ int main(int c,char**v){const char*w=v[1];int N=atoi(v[2]),spp=atoi(v[3]);V eye,
     add(bc,B+.05f,rot(-.12f,-.35f*s,s*.05f),1,[=](V p){return bell(p,B);});add(bc+V(0,-.07f,0),.07f,I,4,[](V p){return len(p)-.06f;});}}
   eye={.0f,.55f,8.2f};at={0,-.23f,0};fov=20;}
  if(!strcmp(w,"chain")){ // a fine necklace: flower of stones, a drop, and small charms along the chain
-  auto C=[](F t){F a=2*PI*t;F x=sinf(a),y=-cosf(a);F q=y<0?powf(std::fabs(x),1.35f)*(x<0?-1:1):x;return V(q*1.10f,y*(y<0?1.f:.88f),.04f*cosf(a*2));};
+  auto C=[](F t){F a=2*PI*t;F x=sinf(a),y=-cosf(a);F q=y<0?powf(std::fabs(x),1.40f)*(x<0?-1:1):x;return V(q*.98f,y*(y<0?1.32f:.8f),.04f*cosf(a*2));};
   std::vector<V> q;std::vector<F> L{0};int K=8000;for(int i=0;i<=K;i++){q.push_back(C(i/(F)K));if(i)L.push_back(L.back()+len(q[i]-q[i-1]));}auto At=[&](F s){int i=std::lower_bound(L.begin(),L.end(),s)-L.begin();return q[std::min(i,K)];};
-  F T=L.back(),gap=.105f;int n=114;for(int i=0;i<n;i++){F s0=gap+(T-2*gap)*(i+.5f)/n,e=.02f;V p=At(s0),tn=nrm(At(std::min(s0+e,T))-At(std::max(s0-e,0.f)));V side=nrm(cross(tn,V(0,0,1))),f=cross(side,tn);F a=(i&1)?1.1f:-.40f;V x=side*cosf(a)+f*sinf(a),z=cross(x,tn);add(p,.07f,M{x,tn,z},2,[](V p){return link(p,.0175f,.026f,.0120f);});}
+  F T=L.back(),gap=.105f;int n=int((T-2*gap)/.0555f)&~1;for(int i=0;i<n;i++){F s0=gap+(T-2*gap)*(i+.5f)/n,e=.02f;V p=At(s0),tn=nrm(At(std::min(s0+e,T))-At(std::max(s0-e,0.f)));V side=nrm(cross(tn,V(0,0,1))),f=cross(side,tn);F a=(i&1)?1.1f:-.40f;V x=side*cosf(a)+f*sinf(a),z=cross(x,tn);add(p,.07f,M{x,tn,z},2,[](V p){return link(p,.0175f,.026f,.0120f);});}
   auto stone=[&](V p,F R,M m){V f=m.c;add(p,R*1.3f,m,2,[=](V p){F d=h2(h2(p.x,p.y)-R*1.09f,p.z)-R*.15f;for(int i=0;i<4;i++){F a=PI/4+i*PI/2;d=std::min(d,len(p-V(R*1.0f*cosf(a),R*1.0f*sinf(a),R*.16f))-R*.155f);}return d;});add(p,R*1.2f,m,5,[=](V p){return gem(p,R);});(void)f;};
-  M t=rot(.0f,.10f,0);V c0(0,-1.045f,.06f);
+  M t=rot(.0f,.10f,0);V c0(0,-1.365f,.06f);
   for(int i=0;i<6;i++){F a=PI/2+i*PI/3;M l=rot(0,0,a-PI/2);V o=c0+V(.150f*cosf(a),.150f*sinf(a),0);
    add(o,.15f,l,2,[](V p){F y=p.y/.082f;F w=.054f*sqrtf(std::max(0.f,1-y*y))*(1+.28f*y);F d2=std::fabs(p.y)<.082f?(std::fabs(p.x)-w):h2(p.x,std::fabs(p.y)-.082f);return (h2(d2*.80f,p.z)-.0125f);});
    stone(o+V(.008f*cosf(a),.008f*sinf(a),.004f),.033f,t);}
@@ -95,7 +96,7 @@ int main(int c,char**v){const char*w=v[1];int N=atoi(v[2]),spp=atoi(v[3]);V eye,
   V dc=c0+V(0,-.395f,.01f);add(dc,.16f,t,2,[](V p){F s=1-.42f*ss(-.03f,.12f,p.y);p.x/=s;p.y*=.80f;return (h2(h2(p.x,p.y)-.082f,p.z)-.0145f)*.6f;});add(dc,.16f,t,5,[](V p){F s=1-.42f*ss(-.03f,.12f,p.y);p.x/=s;p.y*=.80f;return gem(p,.074f)*.55f;});
   F st[]={.30f,.46f,.62f,.78f};for(int k=-1;k<=1;k+=2)for(int i=0;i<4;i++){V p=At(k>0?st[i]:T-st[i]);F sc=1-.10f*i;V o=p+V(0,-.030f,.012f);add(o+V(0,-.022f,0),.05f,rot(0,1.2f,0),2,[](V p){return link(p,.010f,.020f,.008f);});
    if(i&1){add(o+V(0,-.080f*sc-.012f,0),.05f,I,2,[=](V p){F y=p.y*.82f;return ell(V(p.x*(1+4.f*std::max(p.y,0.f)),y,p.z),V(.026f*sc,.036f*sc,.026f*sc))*.7f;});}else stone(o+V(0,-.086f*sc-.008f,0),.037f*sc,t);}
-  eye={.5f,.3f,8.6f};at={0,-.33f,0};fov=17.6f;}
+  eye={.5f,-.2f,8.6f};at={0,-.93f,0};fov=13.2f;}
  V fw=nrm(at-eye),ri=nrm(cross(fw,V(0,1,0))),up=cross(ri,fw);F k=tanf(fov*PI/360);std::vector<unsigned char> out(N*N*4);std::atomic<int> row{0};
  auto work=[&]{for(int y;(y=row++)<N;)for(int x=0;x<N;x++){uint32_t q=(uint32_t)y*0x9E3779B1u^((uint32_t)x*0x85EBCA77u+0x27D4EB2Fu);q^=q>>15;q*=0x2C1B3C6Du;q^=q>>12;q*=0x297A2D39u;q^=q>>15;Rng r{q|1u};for(int i=0;i<4;i++)r();V s(0);int hits=0,n=0;for(int i=0;i<spp;i++){if(i==8&&!hits)break;n++;F u=((x+r())/N*2-1)*k,w2=(1-(y+r())/N*2)*k;bool h;V c=trace(eye,nrm(fw+ri*u+up*w2),r,h);if(h){hits++;s=s+c;}}
    auto tm=[](F a){a*=.92f;a=(a*(2.51f*a+.03f))/(a*(2.43f*a+.59f)+.14f);a=cl(a,0,1);return a<=.0031308f?12.92f*a:1.055f*powf(a,1/2.4f)-.055f;};if(hits)s=s*(1.f/hits);unsigned char*o=&out[(y*N+x)*4];o[0]=tm(s.x)*255+.5f;o[1]=tm(s.y)*255+.5f;o[2]=tm(s.z)*255+.5f;o[3]=255.f*hits/n+.5f;}};

@@ -261,7 +261,7 @@ Links in the text face (0.875rem, 500) in Blush White at 80%, gold on hover. Bel
 
 ### Corner doors (signature)
 "Bạn hỏi, tiệm trả lời": four doors side by side, two by two on a phone, right after the price board and at the top of `/san-pham`. One link from top to answer: a piece of jewellery cut out on lit cloth, the name in the script, the question people ask at the counter, and the answer in gold, taken from today's price and the pieces in stock. Below it, square buttons lead straight to a part of the corner.
-- **Pieces:** two plain rings, a wedding collar with a flower, a fine necklace with stones, a child's bangle with bells. Rendered by `scripts/render-goc.cpp` in the light and gold of the rings on the banner, without a background, each on the same square and sized by eye so that none looks smaller. They stay the same whatever the shop posts, and say "Hình minh họa".
+- **Pieces:** two plain rings, a wedding collar with a flower, the front of a fine necklace, its chain fading out above so that the stones can be seen, a child's bangle with bells. Rendered by `scripts/render-goc.cpp` in the light and gold of the rings on the banner, without a background, each on the same square and sized by eye so that none looks smaller. They stay the same whatever the shop posts, and say "Hình minh họa".
 - **Cloth:** a glow of Velvet Glow behind gold, of cool violet grey (#4d3a48) behind silver. Hairlines between, no boxes.
 - **Answers:** a missing price says to call, an empty corner to ask on Zalo. Never "none".
 - **Motion:** they rise once as they scroll in; the piece lifts a little on hover.
