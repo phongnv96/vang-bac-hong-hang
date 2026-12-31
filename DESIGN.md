@@ -294,7 +294,7 @@ A lacquered board seen through the ring, at most 58rem wide, in a gilt frame who
 A pinned scene, 340svh long, on the home page only.
 - **Ground:** wine silk, a shader with clear satin folds that drift; the light follows the pointer, and the cloth is darker behind the name and the text. It fades into the flat velvet gradient, which is also what shows without WebGL.
 - **Rings:** a plain polished gold band linked with a slim ring set with stones. The shop's name is engraved inside the plain one, three times around. They rest above the name, sized to the free space between header and name.
-- **Column:** the name as a pendant (`name-necklace.ts`), one sentence, the gold Zalo button and a quiet link to today's prices. The page keeps the place for the name and shows it as plain text without WebGL.
+- **Column:** the name as a pendant (`name-necklace.ts`), one sentence, the gold Zalo button and a quiet link to today's prices. The page keeps the place for the name and shows it as plain text without WebGL, under a still picture of the rings (`public/home/nhan-doi.webp`) that is fetched only then.
 - **Pendant:** "Hồng Hằng" in drawn script, ivory with a gold rim, never the gold of the rings. Small stones in gold collets run along its broad strokes (`name-stones.ts`); the hairlines stay plain, so the name still reads at once. Its outlines come from Great Vibes. The chain is hooked to its first and last stroke and never crosses it.
 - **Chain:** one thin gold chain climbs from both ends of the name to the upper corners. It fills the sides with a single line; do not add objects there.
 - **Entrance:** once, the necklace is let down and the rings swing in from the right.

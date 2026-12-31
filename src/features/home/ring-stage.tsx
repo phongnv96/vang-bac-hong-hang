@@ -89,7 +89,7 @@ export function RingStage({ children, behind }: { children: ReactNode; behind: R
     window.addEventListener("pointermove", onPointer, { passive: true });
     still.addEventListener("change", onResize);
 
-    // The words are there first; without WebGL they stay, only the ring is missing
+    // The words are there first; without WebGL they stay, under a picture of the rings
     Promise.all([import("./ring-scene"), import("./silk-scene")])
       .then(([{ createRingScene }, { createSilkScene }]) => {
         if (gone) return;
@@ -103,7 +103,10 @@ export function RingStage({ children, behind }: { children: ReactNode; behind: R
         // The words can move when their font arrives
         void document.fonts.ready.then(onResize);
       })
-      .catch((error) => console.warn("[RingStage] no 3D scene:", error));
+      .catch((error) => {
+        console.warn("[RingStage] no 3D scene:", error);
+        pinned.dataset.flat = "";
+      });
 
     return () => {
       gone = true;

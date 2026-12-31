@@ -79,6 +79,17 @@
   visibility: hidden;
 }
 
+/* No WebGL: a picture of the rings, fetched only then, fills what the words leave below the header */
+.stage[data-flat] .banner {
+  top: 6rem;
+  grid-template-rows: minmax(0, 1fr);
+}
+.stage[data-flat] .banner::before {
+  content: "";
+  justify-self: stretch;
+  background: url("/home/nhan-doi.webp") center / contain no-repeat;
+}
+
 .name {
   font-weight: 600;
 }
