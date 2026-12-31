@@ -19,8 +19,7 @@ export interface TvChartClientPayload {
 }
 
 async function queryHistoryData(chartDays: number) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = new Date(`${getCalendarDateString()}T00:00:00`);
   const windowStart = new Date(today);
   windowStart.setDate(today.getDate() - (chartDays - 1));
   const extStart = new Date(windowStart);
