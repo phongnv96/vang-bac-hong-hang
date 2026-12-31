@@ -148,7 +148,7 @@ components:
 
 Opening a jeweller's case: dark wine velvet taken from the logo, and gold as the thing that catches the light. This is a gold shop recognisable at a glance, played straight and at full craft. Headings are written in the hand of the shop's name and lifted by enamel and gold; an italic of the same slant carries what has to be read. Sections are generous. Where a surface is needed it is an object of the trade: a lacquered price board, an account book, a jewellery tag, never a generic card.
 
-**Scope.** The system covers pages under the `.theme-shop` wrapper: home, `/san-pham` and the page of each piece. The home page is its reference. The TV board (`/bang-gia-vang`, which must run in WebView 66), `/admin`, `/tai-khoan` and `/dang-nhap` keep the older red and gold tokens in `app/globals.css` and are not part of it; all but the TV board share the two typefaces.
+**Scope.** The system covers pages under the `.theme-shop` wrapper: home, `/san-pham`, the page of each piece and the four corners (`/tich-tru`, `/do-cuoi`, `/trang-suc-vang`, `/trang-suc-bac`). The home page is its reference. The TV board (`/bang-gia-vang`, which must run in WebView 66), `/admin`, `/tai-khoan` and `/dang-nhap` keep the older red and gold tokens in `app/globals.css` and are not part of it; all but the TV board share the two typefaces.
 
 **Key Characteristics:**
 - Wine velvet ground, blush-white text, polished gold
@@ -176,7 +176,7 @@ Near-black wine reds with one warm metal; every neutral is tinted toward the vel
 - **Blush White** (`foreground`): text on velvet. **Dusty Rose** (`muted-foreground`): notes and secondary text.
 - **Ivory Enamel** (`enamel`): the letters of the shop's name and of section titles on velvet, with a golden edge. **Wine Enamel** (`enamel-wine`): the same letters on the gold field and on paper.
 - **Lacquer** (`lacquer`): the ground of the price board, at 70% under a wine glow from its top edge.
-- **Ivory Paper** (`paper-light` to `paper`): the pages of the account book, the jewellery tag, and the price sheet of a piece, nowhere else.
+- **Ivory Paper** (`paper-light` to `paper`): the pages of the account book, the jewellery tag, the price sheet of a piece and the sheet of the savings corner, nowhere else.
 - **Gain Green** (`gain`): a profit figure on paper, always with its plus sign.
 
 ### Named Rules
@@ -195,7 +195,7 @@ Both in the Latin and Vietnamese subsets.
 
 ### Hierarchy
 - **Headline** (400, 1.22): section titles, always through `SectionTitle`, balanced wrapping. Its initial is 1.3 times as large.
-- **Title** (400, 1.25): names of services and of a season. **Piece** (400, 1.3): names of kinds under the illustrations of the home page. Names of real pieces are in the text face, 700.
+- **Title** (400, 1.25): names of services and of a season. **Piece** (400, 1.3): names of the four corners on their doors. Names of real pieces are in the text face, 700.
 - **Banner text** (400, 1.3): the one sentence under the name.
 - **Phone** (700, 1.15): the phone number that closes the page.
 - **Price** (600) and **Price name** (600, 1.2): figures and names of the price board.
@@ -259,11 +259,21 @@ The shop's own set in `src/components/brand/brand-icon.tsx`: ring, wedding, neck
 ### Navigation
 Links in the text face (0.875rem, 500) in Blush White at 80%, gold on hover. Below 1024px they move into a side sheet, larger and uppercase. The logo and wordmark sit at the left; the gold phone button is at the right of the header, or below the links in the sheet.
 
-### Framed photograph
-A square-cornered photograph linking to the products. Below it, on one line: a 2.5rem icon, the name, and a gold hairline that runs to the edge. On hover the picture scales to 1.035 over 1200ms, the hairline turns full gold and the icon repeats its gesture. Photographs open once by clip-path as they scroll in, where the browser supports view timelines.
+### Corner doors (signature)
+"Bạn hỏi, tiệm trả lời": four doors side by side, two by two on a phone, right after the price board and at the top of `/san-pham`. One link from top to answer: a piece of jewellery cut out on lit cloth, the name in the script, the question people ask at the counter, and the answer in gold, taken from today's price and the pieces in stock. Below it, square buttons lead straight to a part of the corner.
+- **Pieces:** two plain rings, a wedding collar with a flower, a fine necklace with stones, a child's bangle with bells. Rendered by `scripts/render-goc.cpp` in the light and gold of the rings on the banner, without a background, each on the same square and sized by eye so that none looks smaller. They stay the same whatever the shop posts, and say "Hình minh họa".
+- **Cloth:** a glow of Velvet Glow behind gold, of cool violet grey (#4d3a48) behind silver. Hairlines between, no boxes.
+- **Answers:** a missing price says to call, an empty corner to ask on Zalo. Never "none".
+- **Motion:** they rise once as they scroll in; the piece lifts a little on hover.
+
+### Corner page
+The question and answer of the door again under the title, the piece at the right. Then filters, then groups: wedding pieces by kind, jewellery by who wears it. A group is as wide as it has pieces, so that small ones share a row. The savings corner has a sheet of the account book's paper instead: 1, 2, 5 and 10 chỉ, what they cost and what the shop pays today.
+
+### Photograph of a featured piece
+On the home page, only with four pieces to show: a square-cornered photograph, below it the name and the price. On hover the picture scales to 1.035 over 1200ms. Photographs open once by clip-path as they scroll in, where the browser supports view timelines.
 
 ### Product card
-One card for every list: photograph (4:5, featured 3:2), a stock label at its lower left, "Mới về" in gold at its upper right, then name, material and weight, price. The name is in the text face, bold: names of pieces are looked up. Sold out, the photograph is dimmed and the card goes last. In the shop window (no filter) featured pieces take two of three columns and change sides; once filtered, all cards are equal, four in a row. Two in a row on a phone.
+One card for every list: photograph (4:5, featured 3:2), a stock label at its lower left, "Mới về" in gold at its upper right, then name, material, for children the sizes in stock, the weight on a line of its own and larger, and the price. The name is in the text face, bold: names of pieces are looked up. Sold out, the photograph is dimmed and the card goes last. In the shop window (no filter) featured pieces take two of three columns and change sides; once filtered, all cards are equal, four in a row. Two in a row on a phone.
 
 ### Filters
 Words on hairline rules, one line per question, scrolling sideways on a phone. The chosen word is gold, bold and underlined. They are links, never drop-downs.

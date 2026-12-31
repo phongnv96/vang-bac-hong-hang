@@ -38,6 +38,9 @@ lets a customer follow what their gold is worth at that same shop's price.
   in stock or not, never how many. Buying happens at the counter: no cart, no payment.
 - A piece priced by weight costs today's selling price per chỉ times its weight, plus labour, both shown. Without today's
   price it says to ask on Zalo. Silver is not priced by weight until the owner confirms the unit on the board.
+- Four corners, named by the owner for why people here come in: gold to save, wedding pieces (asked for one by one, by the chỉ),
+  gold jewellery and silver, both for women, men and children. A piece finds its corner from its material, whom it is for and
+  the wedding collection; the owner sorts nothing by hand.
 - Collections follow the season: with dates they appear and disappear by themselves.
 - The TV board must keep working in WebView 66 and is a surface of its own.
 
