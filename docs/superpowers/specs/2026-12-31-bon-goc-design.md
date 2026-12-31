@@ -22,7 +22,7 @@ nằm lẫn với Nữ Trang, và trang chủ không nhắc tới trẻ em.
 **Không được xảy ra:**
 - Hiện số tiền từ giá của ngày khác, hoặc tự đoán giá còn thiếu.
 - Hứa hẹn lãi hay khuyên nên mua vàng. Trang chỉ nói giá hôm nay của tiệm.
-- Ảnh mượn trông như hàng của tiệm.
+- Hình minh họa mà không ghi rõ là hình minh họa.
 - Chủ tiệm phải đăng món nhiều bước hơn bây giờ.
 
 ## Các cách đã cân nhắc
@@ -33,31 +33,30 @@ nằm lẫn với Nữ Trang, và trang chủ không nhắc tới trẻ em.
 | Chỉ bốn lối vào danh sách đã lọc | Nhanh, gọn | Góc nào cũng giống nhau, tích trữ vẫn chỉ dẫn về bảng giá |
 | Bày cả bốn nhóm trên trang chủ | Không phải bấm | Trang dài, nhóm chưa có hàng thì trống |
 
-## Hình ảnh: ảnh thật, bạn hỏi tiệm trả lời
+## Hình ảnh: món đồ như thật trên nền nhung, bạn hỏi tiệm trả lời
 
 ![Bản phác hướng đã chọn](2026-12-31-bon-goc-phac.webp)
 
 Bản phác cho thấy ý, không phải số đo. Giá và món trong đó là ví dụ.
 
-- Mỗi ô là **một ảnh chụp thật**, bên dưới là tên góc. Cùng ảnh đó đứng lớn ở đầu trang của góc, bên phải tên góc.
-- **Ảnh hàng của tiệm luôn được ưu tiên:** góc có món còn hàng thì ô lấy ảnh món mới nhất; Đồ cưới lấy ảnh bìa của bộ "Đồ cưới"
-  trước, nếu chủ tiệm đã đặt.
-- Chưa có thì dùng ảnh mượn, chọn **đồ và bối cảnh Việt Nam** khi tìm được, và ghi "Ảnh minh họa" ngay trên ảnh. Ảnh từ Pexels,
-  giấy phép cho dùng miễn phí và chỉnh sửa, không bắt buộc ghi nguồn. Chữ "Ảnh minh họa" phải đọc được cả trên ảnh sáng:
+- Mỗi góc có **một món trang sức như thật, không phông nền**, nằm trên nhung đỏ:
 
-  | Góc | Ảnh | Mã Pexels |
-  |---|---|---|
-  | Vàng tích trữ | Nhẫn vàng trên tiền Việt | 38765162 |
-  | Đồ cưới | Đôi vòng vàng trong hộp nhung đỏ | 38765152 |
-  | Bạc cho bé | Chân bé đeo vòng, chuyển đen trắng, không thấy mặt | 25578608 |
-  | Vàng tây | Dây chuyền mắt xích | 12155925 |
+  | Góc | Món |
+  |---|---|
+  | Vàng tích trữ | Chồng nhẫn tròn trơn, một chiếc dựng phía trước |
+  | Đồ cưới | Đôi vòng vàng đốt trúc |
+  | Bạc cho bé | Lắc bạc hở, treo bốn chuông, trên nền ánh bạc để tách hẳn khỏi vàng |
+  | Vàng tây | Dây chuyền mắt xích, mặt ngọc trai |
 
-- Hai ảnh cuối chưa phải đồ Việt vì chưa tìm được ảnh phù hợp. Vòng trong ảnh bé không phải bạc, nên đây là hai ảnh cần tiệm chụp
-  thay sớm nhất.
-- Ảnh mở ra một lần khi cuộn tới, rê chuột thì phóng nhẹ, như ảnh trên trang chủ hiện nay. Tắt chuyển động thì đứng yên.
+- Bốn hình do mình dựng 3D, dựa theo ảnh vàng cưới Việt Nam bạn đã xem, cùng màu vàng và ánh đèn với cặp nhẫn đầu trang chủ. Không
+  dùng ảnh của ai nên không vướng bản quyền. Hình nền trong suốt, mỗi hình dưới 150 KB.
+- Hình cố định, **không** đổi theo hàng tiệm đăng: chúng là dấu hiệu nhận ra góc. Ảnh hàng thật nằm trong từng góc. Dưới bốn ô có một
+  dòng "Hình minh họa", vì các hình trông như hàng thật.
+- Cùng hình đó đứng lớn ở đầu trang của góc, bên phải tên góc.
+- Hình hiện lên nhẹ một lần khi cuộn tới, rê chuột thì nhấc lên một chút. Tắt chuyển động thì đứng yên *(đề xuất)*.
 - **Bạn hỏi, tiệm trả lời:** dưới tên mỗi góc là đúng câu khách hỏi ở quầy, rồi câu trả lời lớn màu vàng, lấy từ giá và hàng thật.
   Câu hỏi và câu trả lời đó lặp lại ở đầu trang của góc.
-- Đã thử và không chọn: hình vẽ nét vàng, vì bạn muốn ảnh thật.
+- Đã thử và không chọn: hình vẽ nét vàng (bạn muốn đồ thật), ảnh chụp có phông nền (bạn muốn bỏ phông).
 
 ## Bốn ô lối vào
 
@@ -65,7 +64,7 @@ Bản phác cho thấy ý, không phải số đo. Giá và món trong đó là 
 Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → món nổi bật → tiệm → sổ tích lũy → liên hệ
 
                           Bạn hỏi, tiệm trả lời
- [ảnh nhẫn]              [ảnh vòng cưới]       [ảnh vòng bé]          [ảnh dây chuyền]
+ [chồng nhẫn]            [đôi vòng]            [lắc chuông]           [dây chuyền]
  Vàng tích trữ           Đồ cưới               Bạc cho bé             Vàng tây
  Hôm nay một chỉ         Đồ cưới có            Có đồ bạc              Mẫu nhẹ tiền
  bao nhiêu?              loại mấy chỉ?         cho bé không?          nhất bao nhiêu?
@@ -90,8 +89,8 @@ Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → món
 
 ## Bốn góc
 
-Mỗi góc có tên, câu hỏi kèm câu trả lời, ảnh của góc, và tiêu đề riêng khi gửi link. Ảnh kèm link là ảnh hàng thật như ở ô;
-chưa có thì dùng ảnh chung của tiệm, vì trong khung xem trước của Zalo khách không đọc được chữ "Ảnh minh họa" *(đề xuất)*. Góc chưa có món: nói tiệm đang đưa lên, có nút nhắn Zalo hỏi đúng nhóm đó. Thẻ món và
+Mỗi góc có tên, câu hỏi kèm câu trả lời, hình của góc, và tiêu đề riêng khi gửi link. Ảnh kèm link là hình của
+góc trên nền nhung kèm tên góc, làm sẵn một lần *(đề xuất)*. Góc chưa có món: nói tiệm đang đưa lên, có nút nhắn Zalo hỏi đúng nhóm đó. Thẻ món và
 trang từng món dùng lại như hiện nay.
 
 ### Vàng tích trữ `/tich-tru`
@@ -164,7 +163,7 @@ và dịp.
 ## Ràng buộc
 
 - Giá tính một chỗ, theo ngày Việt Nam, như trang sản phẩm. Khách không bao giờ nhận được số lượng tồn.
-- Mất database: trang chủ vẫn mở được, bốn ô vẫn hiện ảnh mượn, tên và câu hỏi, câu trả lời là "Gọi tiệm". Các góc, trang sản phẩm và trang từng món hiện
+- Mất database: trang chủ vẫn mở được, bốn ô vẫn hiện hình, tên và câu hỏi, câu trả lời là "Gọi tiệm". Các góc, trang sản phẩm và trang từng món hiện
   "Trang đang không tải được" kèm nút gọi và Zalo; không được nói nhầm là chưa có món hay chưa đăng giá.
 - Bộ lọc nằm trên địa chỉ trang, chạy được khi chưa tải xong script. Giá trị lạ trên địa chỉ thì bỏ qua.
 - Giao diện theo `DESIGN.md`. Bảng ở góc tích trữ dùng giấy sổ như bảng tách giá. Dùng được bằng bàn phím và khi tắt chuyển động.
@@ -185,9 +184,9 @@ Các điều này không chặn việc làm, nhưng phải xong trước khi đ�
 - Đồ cưới lọc "2 đến dưới 5 chỉ" ra đúng món, kể cả món nhiều cỡ; món còn hàng không khớp nhờ một cỡ đã hết.
 - Câu trả lời ở bốn ô khớp với đếm tay, và đổi theo khi bán hết hoặc đăng thêm.
 - Góc trống, tiệm chưa đăng món nào, và mất database đều hiện trang tử tế, đúng lý do, không có hàng mẫu.
-- Đăng món đầu tiên vào một góc thì ảnh mượn của ô đó biến mất. Gửi link từng góc hiện đúng tên, và ảnh hàng thật nếu có.
+- Gửi link từng góc hiện đúng tên và hình của góc đó.
 - Xem được trên điện thoại 360 px và máy tính. Kiểm tra tự động cho: chia món vào góc, lọc số chỉ, câu trả lời của bốn ô, bảng tích trữ.
 
 ## Để người làm quyết
 
-Cách chia file, tên tham số trên địa chỉ, bố cục chi tiết từng cỡ màn hình, câu chữ phụ trong tinh thần `PRODUCT.md`, cách cắt ảnh.
+Cách chia file, tên tham số trên địa chỉ, bố cục chi tiết từng cỡ màn hình, câu chữ phụ trong tinh thần `PRODUCT.md`.
