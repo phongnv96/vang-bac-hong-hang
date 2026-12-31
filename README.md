@@ -32,7 +32,8 @@ cores key issue honghang --name web --parts accounts
 ```
 
 Photographs of products are kept in `uploads/` on a development machine. On Vercel create a Blob store and set
-`BLOB_READ_WRITE_TOKEN`; without it uploading fails with a clear error.
+`BLOB_READ_WRITE_TOKEN`; without it uploading fails with a clear error. Links sent around carry the address of the production
+domain; set `NEXT_PUBLIC_APP_URL` (`https://…`) to use another one.
 
 The client id has to allow `http://localhost:3000` as a JavaScript origin. Prices and the admin page work without all this.
 

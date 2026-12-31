@@ -93,7 +93,7 @@ export function ProductListContainer({ products, collections, season, filters }:
           </div>
         )}
         {unpriced > 0 && (
-          <p className={styles.note}>Có {unpriced} món tiệm báo giá riêng không hiện ở đây vì chưa so được theo giá.</p>
+          <p className={styles.note}>Có {unpriced} món chưa có giá để so nên không hiện ở đây: tiệm báo giá riêng, hoặc hôm nay chưa đăng giá vàng.</p>
         )}
         {!items.length && (
           <div className={styles.none}>

@@ -26,8 +26,9 @@ export function priceOf(
   const perChi = sell.get(product.material);
   if (product.pricing !== "weight" || !byWeight(product.material)) return ASK;
   if (!perChi || !size.weight || size.labour === null) return ASK;
-  // Rounded here and not at the end, so that the lines the customer reads add up
-  const gold = Math.round((perChi * size.weight) / 1000) * 1000;
+  // Rounded here and not at the end, so that the lines the customer reads add up. The weight goes in as whole
+  // thousandths: 2.05 as a fraction is a little less than 2.05, and would turn a half down.
+  const gold = Math.round((perChi * Math.round(size.weight * 1000)) / 1_000_000) * 1000;
   return { kind: "weight", perChi, gold, labour: size.labour, total: gold + size.labour };
 }
 
@@ -42,10 +43,11 @@ export function lowest(sizes: { inStock: boolean; price: Price }[]): { price: Pr
   return { price: prices[0], several: prices[0].total !== prices[prices.length - 1].total };
 }
 
-/** Chỉ, with a comma or a point before the fraction. */
+/** Chỉ, with a comma or a point before the fraction, to a thousandth. */
 export function parseWeight(text: string): number | null {
   const n = /^\d+([.,]\d+)?$/.test(text.trim()) ? Number(text.trim().replace(",", ".")) : 0;
-  return n > 0 ? n : null;
+  const rounded = Math.round(n * 1000) / 1000;
+  return rounded > 0 ? rounded : null;
 }
 
 /** Đồng, where points and spaces only group digits. */

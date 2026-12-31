@@ -59,7 +59,11 @@ function Choices<T extends string>(props: {
 const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
 export function ProductForm({ start, collections, sell, call, onSaved, onClose }: ProductFormProps) {
-  const [draft, setDraft] = useState(start.draft);
+  const [draft, setDraft] = useState(() => ({
+    ...start.draft,
+    // A collection deleted since would have no button to take it off again, and no save would go through
+    collectionIds: start.draft.collectionIds.filter((id) => collections.some((collection) => collection.id === id)),
+  }));
   const [photos, setPhotos] = useState<Photo[]>(() => start.images.map((url) => ({ key: url, src: url, url })));
   const [several, setSeveral] = useState(start.draft.sizes.length > 1 || start.draft.sizes[0].label !== "");
   const [touched, setTouched] = useState(false);
@@ -70,7 +74,7 @@ export function ProductForm({ start, collections, sell, call, onSaved, onClose }
   const uploading = photos.some((photo) => !photo.url && !photo.error);
 
   useEffect(() => {
-    if (touched) keepUnfinished({ id: start.id, draft, images: photos.flatMap((photo) => photo.url ?? []) });
+    if (touched) keepUnfinished(start.id, { id: start.id, draft, images: photos.flatMap((photo) => photo.url ?? []) });
   }, [touched, draft, photos, start.id]);
 
   const set = (change: Partial<ProductDraft>) => {
@@ -92,7 +96,7 @@ export function ProductForm({ start, collections, sell, call, onSaved, onClose }
     setSaving(true);
     try {
       await call(start.id ? "PUT" : "POST", start.id ? `/products/${start.id}` : "/products", input);
-      keepUnfinished(null);
+      keepUnfinished(start.id, null);
       onSaved();
     } catch (error) {
       setError((error as Error).message);

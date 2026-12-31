@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { del, put } from "@vercel/blob";
+import { db } from "@/lib/db";
 import type { ImageType } from "@/lib/image-type";
 
 export const UPLOADS = path.join(process.cwd(), "uploads");
@@ -25,13 +26,26 @@ export async function storeImage(bytes: Uint8Array, type: ImageType): Promise<st
   return `/anh/${name}`;
 }
 
-export async function removeImage(url: string): Promise<void> {
+async function removeImage(url: string): Promise<void> {
   if (url.startsWith("https://")) await del(url);
   else await unlink(path.join(UPLOADS, path.basename(url)));
 }
 
-/** After a save. A photograph that stays behind costs a little space; a failed save would cost the owner their work. */
+/**
+ * After a save: removes those of `urls` that no piece and no collection shows any more. Never fails: a photograph that stays
+ * behind costs a little space, a failed save would cost the owner their work.
+ */
 export async function dropImages(urls: string[]): Promise<void> {
-  for (const result of await Promise.allSettled(urls.map(removeImage)))
-    if (result.status === "rejected") console.error("[image-store] photograph not removed:", result.reason);
+  if (!urls.length) return;
+  try {
+    const { rows } = await db.query<{ url: string }>(
+      `SELECT url FROM unnest($1::text[]) AS dropped(url)
+       WHERE NOT EXISTS (SELECT 1 FROM product_images i WHERE i.url = dropped.url)
+         AND NOT EXISTS (SELECT 1 FROM collections c WHERE c.cover_url = dropped.url)`,
+      [urls]
+    );
+    await Promise.all(rows.map(({ url }) => removeImage(url)));
+  } catch (error) {
+    console.error("[image-store] photographs not removed:", error);
+  }
 }

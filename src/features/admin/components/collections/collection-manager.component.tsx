@@ -77,6 +77,9 @@ export function CollectionManager() {
                 {when(collection)} · {collection.productIds.length} món
               </span>
             </div>
+            <a href={`/san-pham?dip=${collection.slug}`} target="_blank" rel="noopener" aria-label={`Xem trang ${collection.name}`}>
+              Xem
+            </a>
             <button type="button" onClick={() => setOpen(collection)}>
               Sửa
             </button>
@@ -159,7 +162,7 @@ function CollectionForm({ start, products, call, onDone, onClose }: CollectionFo
         <div className={own.days}>
           {day("tu-ngay", "Từ ngày", "startsOn")}
           {day("den-ngay", "Đến hết ngày", "endsOn")}
-          <p>Trong khoảng này bộ tự hiện ở trang chủ và đầu trang sản phẩm. Để trống cả hai thì chỉ xem được qua link.</p>
+          <p>Trong khoảng này bộ tự hiện ở trang chủ và đầu trang sản phẩm. Để trống cả hai thì chỉ xem được qua link, lấy ở nút Xem.</p>
         </div>
       )}
       <fieldset className={styles.field}>

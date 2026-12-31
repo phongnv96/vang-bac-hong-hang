@@ -11,7 +11,7 @@ import type { Material, Product, PublicProduct, Size } from "@/types/products";
 
 const select = (stock: string) => `
   SELECT p.id, p.code, p.name, p.kind, p.material, p.material_note AS "materialNote", p.audiences, p.pricing, p.stone,
-         p.description, p.featured, p.hidden, to_json(p.created_at) AS "createdAt",
+         p.description, p.featured, p.hidden, to_json(p.created_at) AS "createdAt", to_json(p.updated_at) AS "updatedAt",
          (SELECT coalesce(json_agg(json_build_object('id', s.id, 'label', s.label, ${stock},
                    'weight', s.weight::float8, 'labour', s.labour, 'price', s.price) ORDER BY s.position), '[]')
             FROM product_sizes s WHERE s.product_id = p.id) AS sizes,
@@ -70,13 +70,13 @@ function toPublic(product: VisibleProduct, sell: Map<Material, number>): PublicP
 }
 
 /** For visitors. shortcut: reads every visible piece, page in SQL beyond about a thousand */
-export async function listPublicProducts(): Promise<PublicProduct[]> {
+export const listPublicProducts = cache(async (): Promise<PublicProduct[]> => {
   const [{ rows }, sell] = await Promise.all([
     db.query<VisibleProduct>(`${FOR_VISITORS} ORDER BY p.created_at DESC`),
     todaySellPrices(),
   ]);
   return rows.map((product) => toPublic(product, sell));
-}
+});
 
 /** Once per request, for the page and its metadata alike. */
 export const getPublicProduct = cache(async (code: number): Promise<PublicProduct | null> => {
@@ -89,9 +89,24 @@ export const getPublicProduct = cache(async (code: number): Promise<PublicProduc
 
 const notFound = () => new AdminError(404, "Không tìm thấy món này");
 
-/** Creates a piece, or with `id` replaces it. Returns its id. */
-export async function saveProduct(input: ProductInput, id?: string): Promise<string> {
+/** Creates a piece, or with `editing` replaces it. Returns its id. */
+export async function saveProduct(input: ProductInput, editing?: string): Promise<string> {
   const { productId, unused } = await inTransaction(async (client) => {
+    let id = editing;
+    if (id) {
+      const { rows } = await client.query<{ same: boolean }>(
+        "SELECT updated_at = $2::timestamptz AS same FROM products WHERE id = $1 FOR UPDATE",
+        [id, input.updatedAt]
+      );
+      if (!rows[0]) throw notFound();
+      if (!rows[0].same) throw new AdminError(409, "Món này đã được lưu hoặc sửa ở nơi khác. Đóng lại rồi bấm Sửa để xem bản mới nhất.");
+    } else {
+      // The same form sent again because the answer got lost: every upload has an address of its own
+      const twin = await client.query<{ product_id: string }>("SELECT product_id FROM product_images WHERE url = $1 AND position = 1", [
+        input.images[0],
+      ]);
+      id = twin.rows[0]?.product_id;
+    }
     const values = [
       input.name, input.kind, input.material, input.material === "khac" ? input.materialNote : "", input.audiences,
       input.pricing, input.stone, input.description, input.featured,
@@ -110,7 +125,8 @@ export async function saveProduct(input: ProductInput, id?: string): Promise<str
     if (!rows[0]) throw notFound();
     const productId: string = rows[0].id;
 
-    // Sizes keep their id, so that a sale tapped on an older screen still finds its size
+    // Sizes keep their id, so that a sale tapped on an older screen still finds its size. What was sold while the form was
+    // open stays sold: only the owner's own change to the number is added.
     const kept: string[] = [];
     for (const [position, size] of input.sizes.entries()) {
       const fields = [
@@ -122,9 +138,9 @@ export async function saveProduct(input: ProductInput, id?: string): Promise<str
       ];
       const updated = size.id
         ? await client.query(
-            `UPDATE product_sizes SET label = $2, quantity = $3, weight = $4, labour = $5, price = $6, position = $7
+            `UPDATE product_sizes SET label = $2, quantity = GREATEST(0, quantity + $3 - COALESCE($9::int, quantity)), weight = $4, labour = $5, price = $6, position = $7
              WHERE product_id = $1 AND id = $8 RETURNING id`,
-            [...fields, size.id]
+            [...fields, size.id, size.quantityWas ?? null]
           )
         : null;
       const row =
@@ -159,7 +175,7 @@ export async function saveProduct(input: ProductInput, id?: string): Promise<str
 }
 
 export async function setHidden(id: string, hidden: boolean): Promise<void> {
-  const { rowCount } = await db.query("UPDATE products SET hidden = $2, updated_at = now() WHERE id = $1", [id, hidden]);
+  const { rowCount } = await db.query("UPDATE products SET hidden = $2 WHERE id = $1", [id, hidden]);
   if (!rowCount) throw notFound();
 }
 

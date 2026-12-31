@@ -46,6 +46,21 @@ test("numbers as people here type them", () => {
     assert.equal(parseMoney(text), n, text);
 });
 
+test("the gold is what a hand calculation gives, however the fraction is stored", () => {
+  // Every weight to a thousandth of a chỉ against whole-number arithmetic, half a thousand rounding up
+  for (const perChi of [17300000, 17400000, 7690000, 13390000, 16855000])
+    for (let w = 1; w <= 20000; w++) {
+      const exact = Number((BigInt(perChi) * BigInt(w) + 500000n) / 1000000n) * 1000;
+      const { gold: got } = priceOf(gold, size(w / 1000, 0), new Map([["nu-trang", perChi]]));
+      if (got !== exact) assert.fail(`${w / 1000} chỉ × ${perChi}: ${got}, by hand ${exact}`);
+    }
+});
+
+test("a weight is kept to a thousandth, as the scale and the database have it", () => {
+  assert.equal(parseWeight("1,0667"), 1.067);
+  assert.equal(parseWeight("0,0004"), null);
+});
+
 test("codes", () => {
   assert.equal(formatCode(12), "HH-012");
   assert.equal(formatCode(1234), "HH-1234");

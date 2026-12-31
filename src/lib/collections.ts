@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { z } from "zod";
 import { AdminError } from "@/lib/admin-api";
 import { inSeason, slugOf } from "@/lib/collection-season";
@@ -26,9 +27,7 @@ const SELECT = `
   SELECT id, slug, name, intro, cover_url AS "coverUrl", starts_on::text AS "startsOn", ends_on::text AS "endsOn", builtin
   FROM collections ORDER BY builtin DESC, ends_on DESC NULLS LAST, name`;
 
-export async function listCollections(): Promise<Collection[]> {
-  return (await db.query<Collection>(SELECT)).rows;
-}
+export const listCollections = cache(async (): Promise<Collection[]> => (await db.query<Collection>(SELECT)).rows);
 
 /** Today's collections that have something on show. */
 export const seasonWith = (products: PublicProduct[], collections: Collection[]) =>

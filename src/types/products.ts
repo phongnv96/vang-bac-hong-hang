@@ -30,6 +30,7 @@ export interface Product {
   featured: boolean;
   hidden: boolean;
   createdAt: string;
+  updatedAt: string; // of its details; a sale does not count
   sizes: Size[];
   images: string[];
   collectionIds: string[];
@@ -48,7 +49,7 @@ export interface PublicSize {
   price: Price;
 }
 
-export interface PublicProduct extends Omit<Product, "sizes" | "hidden"> {
+export interface PublicProduct extends Omit<Product, "sizes" | "hidden" | "updatedAt"> {
   sizes: PublicSize[];
   inStock: boolean;
   from: { price: Price; several: boolean };

@@ -48,7 +48,10 @@ export function AdminPage() {
           </button>
         ))}
       </nav>
-      {tab === "gia" && <AdminDashboard onLogout={() => setIsLoggedIn(false)} />}
+      {/* Only hidden, or prices typed and not saved yet would be gone after a look at the pieces */}
+      <div hidden={tab !== "gia"}>
+        <AdminDashboard onLogout={() => setIsLoggedIn(false)} />
+      </div>
       {tab === "san-pham" && <ProductManager />}
       {tab === "bo-suu-tap" && <CollectionManager />}
     </div>

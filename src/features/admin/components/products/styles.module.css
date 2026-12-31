@@ -57,9 +57,18 @@
   text-underline-offset: 0.3em;
 }
 
-.message {
-  min-height: 1.5em;
+/* At the foot of the screen: the tap it answers may be far down the list */
+.message:not(:empty) {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 5;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--gold);
+  background: var(--red-deep);
   color: var(--gold-light);
+  font-weight: 700;
 }
 
 .unfinished {

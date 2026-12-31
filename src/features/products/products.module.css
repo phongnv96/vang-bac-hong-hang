@@ -318,7 +318,8 @@
   gap: 0.75rem;
 }
 
-.enlargedBar button:disabled {
+/* Not `disabled`: the button would drop the focus, and the arrow keys with it */
+.enlargedBar button[aria-disabled="true"] {
   opacity: 0.4;
 }
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { emptyDraft, fromProduct, preview, toInput, usualPricing } from "./product-draft.ts";
+import { emptyDraft, fromProduct, keepUnfinished, preview, readUnfinished, toInput, usualPricing } from "./product-draft.ts";
 
 const filled = (over = {}) => ({
   ...emptyDraft(), name: " Nhẫn trơn ", kind: "nhan", material: "nhan-tron", audiences: ["nu"], pricing: "weight",
@@ -25,10 +25,36 @@ test("the first thing missing is named, in the order of the form", () => {
   const size = filled().sizes[0];
   assert.equal(error({ sizes: [{ ...size, quantity: "" }] }), "Chưa nhập số lượng");
   assert.equal(error({ sizes: [{ ...size, quantity: "1,5" }] }), "Số lượng phải là số nguyên");
-  assert.equal(error({ sizes: [{ ...size, weight: "abc" }] }), "Chưa nhập trọng lượng");
+  assert.equal(error({ sizes: [{ ...size, weight: "" }] }), "Chưa nhập trọng lượng");
   assert.equal(error({ sizes: [{ ...size, labour: "" }] }), "Chưa nhập tiền công, không lấy tiền công thì nhập 0");
   assert.equal(error({ pricing: "fixed" }), "Chưa nhập giá");
   assert.equal(error({ sizes: [size, size] }), "Mỗi cỡ cần một tên riêng");
+});
+
+test("a number that cannot be read is called that, not missing, and never dropped", () => {
+  const error = (pricing, over) => toInput(filled({ pricing, sizes: [{ ...filled().sizes[0], ...over }] }), ["/anh/a.jpg"]).error;
+  assert.equal(error("weight", { weight: "1 chỉ 5" }), "Trọng lượng chỉ ghi số, ví dụ 1,5");
+  assert.equal(error("ask", { weight: "1,5 chỉ" }), "Trọng lượng chỉ ghi số, ví dụ 1,5");
+  assert.equal(error("weight", { labour: "300k" }), "Tiền công chỉ ghi số, ví dụ 300.000");
+  assert.equal(error("fixed", { price: "1,500,000" }), "Giá chỉ ghi số, ví dụ 1.500.000");
+  assert.equal(error("ask", { weight: "" }), undefined);
+});
+
+test("every unfinished piece is kept on its own", () => {
+  const store = new Map();
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
+    getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k),
+    key: (i) => [...store.keys()][i] ?? null, get length() { return store.size; },
+  } });
+  store.set("something-else", "{}");
+  const work = (id, name) => ({ id, draft: filled({ name }), images: ["/anh/a.jpg"] });
+  keepUnfinished(null, work(null, "món mới"));
+  keepUnfinished("x", work("x", "đang sửa"));
+  assert.deepEqual(readUnfinished().map((w) => [w.id, w.draft.name]), [[null, "món mới"], ["x", "đang sửa"]]);
+  keepUnfinished("x", null);
+  assert.deepEqual(readUnfinished(), [work(null, "món mới")]);
+  store.set("hong-hang-product-draft:hong", "{");
+  assert.equal(readUnfinished().length, 1, "one that cannot be read does not hide the others");
 });
 
 test("the owner sees the customer's price, or why there is none", () => {
@@ -48,7 +74,7 @@ test("gold goes by weight and the rest by a fixed price, unless the owner says o
 
 test("a posted piece opens as it was typed", () => {
   const { input } = toInput(filled({ sizes: [{ label: "12", quantity: "2", weight: "0,875", labour: "1.500.000", price: "" }] }), ["/anh/a.jpg"]);
-  const draft = fromProduct({ ...input, id: "x", code: 1, hidden: false, createdAt: "", sizes: [{ ...input.sizes[0], id: "s" }] });
-  assert.deepEqual(draft.sizes, [{ id: "s", label: "12", quantity: "2", weight: "0,875", labour: "1.500.000", price: "" }]);
-  assert.deepEqual(toInput(draft, input.images).input, { ...input, sizes: [{ ...input.sizes[0], id: "s" }] });
+  const draft = fromProduct({ ...input, id: "x", code: 1, hidden: false, createdAt: "", updatedAt: "2026-12-31T00:00:00Z", sizes: [{ ...input.sizes[0], id: "s" }] });
+  assert.deepEqual(draft.sizes, [{ id: "s", quantityWas: 2, label: "12", quantity: "2", weight: "0,875", labour: "1.500.000", price: "" }]);
+  assert.deepEqual(toInput(draft, input.images).input, { ...input, updatedAt: "2026-12-31T00:00:00Z", sizes: [{ ...input.sizes[0], id: "s", quantityWas: 2 }] });
 });

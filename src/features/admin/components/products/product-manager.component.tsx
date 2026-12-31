@@ -22,20 +22,25 @@ export function ProductManager() {
   const { call, signInDialog } = useAdminApi();
   const [shop, setShop] = useState<Shop | null>(null);
   const [open, setOpen] = useState<Unfinished | null>(null);
-  const [unfinished, setUnfinished] = useState<Unfinished | null>(null);
+  const [unfinished, setUnfinished] = useState<Unfinished[]>([]);
   const [message, setMessage] = useState("");
   const [choosing, setChoosing] = useState<string | null>(null); // piece whose sold size is being asked for
   const [deleting, setDeleting] = useState<Product | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      setShop(await call<Shop>("GET", "/products"));
+  /** `said`: what was just done. It stays true when only the list could not be fetched again. */
+  const load = useCallback(
+    async (said = "") => {
       setUnfinished(readUnfinished());
-    } catch (error) {
-      setMessage((error as Error).message);
-    }
-  }, [call]);
+      try {
+        setShop(await call<Shop>("GET", "/products"));
+        if (said) setMessage(said);
+      } catch (error) {
+        setMessage(said ? `${said}. Chưa tải lại được danh sách, số bên dưới có thể đã cũ.` : (error as Error).message);
+      }
+    },
+    [call]
+  );
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the state is set after the answer, not here
@@ -45,12 +50,9 @@ export function ProductManager() {
   /** Does something to a piece, says what came of it and shows the pieces as they are now. */
   async function act(work: () => Promise<string>) {
     setBusy(true);
-    try {
-      setMessage(await work());
-    } catch (error) {
-      setMessage((error as Error).message);
-    }
-    await load();
+    const said = await work().catch((error: Error) => error.message);
+    setMessage(said);
+    await load(said);
     setBusy(false);
   }
 
@@ -77,9 +79,9 @@ export function ProductManager() {
             setUnfinished(readUnfinished());
           }}
           onSaved={() => {
-            setMessage(open.id ? "Đã lưu thay đổi" : "Đã đăng, khách xem được ngay");
             setOpen(null);
-            void load();
+            // Busy until the list is fresh: a form opened from the old one would bring the old piece back
+            void act(async () => (open.id ? "Đã lưu thay đổi" : "Đã đăng, khách xem được ngay"));
           }}
         />
         {signInDialog}
@@ -118,7 +120,9 @@ export function ProductManager() {
             disabled={busy}
             onClick={() => {
               setMessage("");
-              setOpen({ id: product.id, draft: fromProduct(product), images: product.images });
+              // What was left unfinished, as long as the piece has not changed since
+              const kept = unfinished.find(({ id, draft }) => id === product.id && draft.updatedAt === product.updatedAt);
+              setOpen(kept ?? { id: product.id, draft: fromProduct(product), images: product.images });
             }}
           >
             Sửa
@@ -163,31 +167,36 @@ export function ProductManager() {
       <button
         type="button"
         className={styles.main}
-        disabled={!shop}
+        disabled={!shop || busy}
         onClick={() => {
           setMessage("");
-          setOpen({ id: null, draft: emptyDraft(), images: [] });
+          // One new piece at a time: an empty form would write over the one begun
+          setOpen(unfinished.find(({ id }) => id === null) ?? { id: null, draft: emptyDraft(), images: [] });
         }}
       >
         Đăng món mới
       </button>
-      {unfinished && shop && (
-        <div className={styles.unfinished}>
-          <p>Bạn đang nhập dở {unfinished.draft.name.trim() || "một món"}.</p>
-          <button type="button" onClick={() => setOpen(unfinished)}>
-            Nhập tiếp
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              keepUnfinished(null);
-              setUnfinished(null);
-            }}
-          >
-            Bỏ
-          </button>
-        </div>
-      )}
+      {shop &&
+        unfinished.map((work) => (
+          <div key={work.id ?? "new"} className={styles.unfinished}>
+            <p>
+              {work.id ? "Bạn đang sửa dở" : "Bạn đang nhập dở"} {work.draft.name.trim() || "một món"}.
+            </p>
+            <button type="button" disabled={busy} onClick={() => setOpen(work)}>
+              {work.id ? "Sửa tiếp" : "Nhập tiếp"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!window.confirm("Bỏ phần đang nhập dở này?")) return;
+                keepUnfinished(work.id, null);
+                setUnfinished(readUnfinished());
+              }}
+            >
+              Bỏ
+            </button>
+          </div>
+        ))}
       <p role="status" className={styles.message}>
         {message}
       </p>

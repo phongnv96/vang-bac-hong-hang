@@ -55,10 +55,10 @@ export function ProductGallery({ images, name, inStock }: { images: string[]; na
           <div className={styles.enlargedBar}>
             {images.length > 1 && (
               <>
-                <button type="button" className={styles.secondary} disabled={shown === 0} onClick={() => goTo(shown - 1)}>
+                <button type="button" className={styles.secondary} aria-disabled={shown === 0} onClick={() => goTo(shown - 1)}>
                   Ảnh trước
                 </button>
-                <button type="button" className={styles.secondary} disabled={shown === images.length - 1} onClick={() => goTo(shown + 1)}>
+                <button type="button" className={styles.secondary} aria-disabled={shown === images.length - 1} onClick={() => goTo(shown + 1)}>
                   Ảnh sau
                 </button>
               </>

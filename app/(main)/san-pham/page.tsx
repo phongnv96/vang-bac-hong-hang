@@ -6,17 +6,29 @@ import { listPublicProducts } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Trang sức tại tiệm - Vàng Bạc Hồng Hằng",
-  description: "Nhẫn, dây chuyền, lắc, bông tai vàng và bạc đang có tại Vàng Bạc Hồng Hằng, giá theo giá vàng hôm nay.",
-  alternates: { canonical: "/san-pham" },
-};
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export default async function ProductListPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+/** A link to a collection is made to be sent around: it introduces itself with its own name and picture. */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const [products, collections, params] = await Promise.all([listPublicProducts(), listCollections(), searchParams]);
+  const slug = readFilters(params).collection;
+  const collection = collections.find((c) => slug === c.slug);
+  const newest = products.find((p) => !collection || p.collectionIds.includes(collection.id));
+  const title = `${collection?.name ?? "Trang sức tại tiệm"} - Vàng Bạc Hồng Hằng`;
+  const description =
+    collection?.intro ||
+    "Nhẫn, dây chuyền, lắc, bông tai vàng và bạc đang có tại Vàng Bạc Hồng Hằng, giá theo giá vàng hôm nay.";
+  const url = collection ? `/san-pham?dip=${collection.slug}` : "/san-pham";
+  const image = collection?.coverUrl ?? newest?.images[0] ?? "/opengraph-image.png";
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, images: [image], locale: "vi_VN", siteName: "Vàng Bạc Hồng Hằng" },
+  };
+}
+
+export default async function ProductListPage({ searchParams }: Props) {
   const [products, collections, params] = await Promise.all([listPublicProducts(), listCollections(), searchParams]);
   return (
     <ProductListContainer

@@ -5,6 +5,7 @@ import type { Audience, Kind, Material, Price, Pricing, Product } from "../../..
 
 export interface SizeDraft {
   id?: string;
+  quantityWas?: number;
   label: string;
   quantity: string;
   weight: string;
@@ -25,13 +26,14 @@ export interface ProductDraft {
   stone: string;
   description: string;
   featured: boolean;
+  updatedAt: string | null; // of the piece this was opened from
 }
 
 export const emptySize = (): SizeDraft => ({ label: "", quantity: "1", weight: "", labour: "", price: "" });
 
 export const emptyDraft = (): ProductDraft => ({
   name: "", kind: null, material: null, materialNote: "", audiences: [], collectionIds: [], pricing: "weight",
-  sizes: [emptySize()], stone: "", description: "", featured: false,
+  sizes: [emptySize()], stone: "", description: "", featured: false, updatedAt: null,
 });
 
 export const usualPricing = (material: Material): Pricing =>
@@ -40,11 +42,12 @@ export const usualPricing = (material: Material): Pricing =>
 export const formatMoney = (n: number) => n.toLocaleString("vi-VN");
 
 export function fromProduct(product: Product): ProductDraft {
-  const { name, kind, material, materialNote, audiences, collectionIds, pricing, stone, description, featured } = product;
+  const { name, kind, material, materialNote, audiences, collectionIds, pricing, stone, description, featured, updatedAt } = product;
   return {
-    name, kind, material, materialNote, audiences, collectionIds, pricing, stone, description, featured,
+    name, kind, material, materialNote, audiences, collectionIds, pricing, stone, description, featured, updatedAt,
     sizes: product.sizes.map((size) => ({
       id: size.id,
+      quantityWas: size.quantity,
       label: size.label,
       quantity: String(size.quantity),
       weight: size.weight === null ? "" : String(size.weight).replace(".", ","),
@@ -58,7 +61,7 @@ const NO_LABOUR = "Chưa nhập tiền công";
 
 function readSize(size: SizeDraft, pricing: Pricing) {
   return {
-    ...(size.id && { id: size.id }),
+    ...(size.id && { id: size.id, quantityWas: size.quantityWas }),
     label: size.label.trim(),
     quantity: /^\d+$/.test(size.quantity.trim()) ? Number(size.quantity) : null,
     weight: pricing === "fixed" ? null : parseWeight(size.weight),
@@ -84,6 +87,10 @@ export function toInput(
     const size = readSize(typed, pricing);
     const { quantity } = size;
     if (quantity === null) return { error: typed.quantity.trim() ? "Số lượng phải là số nguyên" : "Chưa nhập số lượng" };
+    // What was typed and cannot be read is not missing, and must not disappear without a word
+    if (pricing !== "fixed" && typed.weight.trim() && size.weight === null) return { error: "Trọng lượng chỉ ghi số, ví dụ 1,5" };
+    if (pricing === "weight" && typed.labour.trim() && size.labour === null) return { error: "Tiền công chỉ ghi số, ví dụ 300.000" };
+    if (pricing === "fixed" && typed.price.trim() && size.price === null) return { error: "Giá chỉ ghi số, ví dụ 1.500.000" };
     if (pricing === "weight" && size.weight === null) return { error: "Chưa nhập trọng lượng" };
     if (pricing === "weight" && size.labour === null) return { error: `${NO_LABOUR}, không lấy tiền công thì nhập 0` };
     if (pricing === "fixed" && size.price === null) return { error: "Chưa nhập giá" };
@@ -114,29 +121,39 @@ export function preview(
   return { ...shown, reason: `Hôm nay chưa đăng giá ${MATERIALS[material]}` };
 }
 
-/** One unfinished piece, kept on this device. */
+/** Kept on this device until it is saved, each piece on its own. */
 export interface Unfinished {
   id: string | null; // of the piece being edited
   draft: ProductDraft;
   images: string[];
 }
 
-const KEY = "hong-hang-product-draft";
+const KEY = "hong-hang-product-draft:";
 
-export function keepUnfinished(work: Unfinished | null): void {
+export function keepUnfinished(id: string | null, work: Unfinished | null): void {
   try {
-    if (work) localStorage.setItem(KEY, JSON.stringify(work));
-    else localStorage.removeItem(KEY);
+    if (work) localStorage.setItem(KEY + (id ?? ""), JSON.stringify(work));
+    else localStorage.removeItem(KEY + (id ?? ""));
   } catch {
     // Private windows may have no storage; the form itself still holds everything
   }
 }
 
-export function readUnfinished(): Unfinished | null {
+export function readUnfinished(): Unfinished[] {
+  const all: Unfinished[] = [];
   try {
-    const work = JSON.parse(localStorage.getItem(KEY) ?? "null") as Unfinished | null;
-    return work && { ...work, draft: { ...emptyDraft(), ...work.draft } };
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)!;
+      if (!key.startsWith(KEY)) continue;
+      try {
+        const work = JSON.parse(localStorage.getItem(key)!) as Unfinished;
+        all.push({ ...work, draft: { ...emptyDraft(), ...work.draft } });
+      } catch {
+        // Not readable any more: leave it, and show the others
+      }
+    }
   } catch {
-    return null;
+    // No storage
   }
+  return all;
 }

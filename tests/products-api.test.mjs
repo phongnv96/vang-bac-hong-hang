@@ -70,7 +70,7 @@ const photo = async () => {
 const size = (over = {}) => ({ label: "", quantity: 1, weight: 1.5, labour: 300000, price: null, ...over });
 const piece = async (over = {}) => ({
   name: `${MARK} nhẫn`, kind: "nhan", material: "nu-trang", materialNote: "", audiences: ["nu"], pricing: "weight",
-  stone: "", description: "", featured: false, collectionIds: [], images: [await photo()], sizes: [size()], ...over,
+  stone: "", description: "", featured: false, collectionIds: [], updatedAt: null, images: [await photo()], sizes: [size()], ...over,
 });
 const read = async (id) => (await api("GET", "/products")).body.products.find((p) => p.id === id);
 const create = async (over) => {
@@ -98,13 +98,13 @@ test("a piece reads back as it was posted, and again after an edit", async () =>
   });
   const { body } = await api("POST", "/products", input);
   const saved = await read(body.id);
-  const { code, hidden, createdAt } = saved;
+  const { code, hidden, createdAt, updatedAt } = saved;
   const sizes = input.sizes.map((s, i) => ({ id: saved.sizes[i].id, ...s }));
-  assert.deepEqual(saved, { ...input, id: body.id, code, hidden, createdAt, sizes });
+  assert.deepEqual(saved, { ...input, id: body.id, code, hidden, createdAt, updatedAt, sizes });
   assert.ok(code > 0 && !hidden && Date.parse(createdAt) > Date.now() - 60_000);
 
   const [first, second] = saved.sizes;
-  const changed = { ...input, images: [input.images[1]], sizes: [second, size({ label: "16" }), { ...first, quantity: 9 }] };
+  const changed = { ...input, updatedAt, images: [input.images[1]], sizes: [second, size({ label: "16" }), { ...first, quantity: 9 }] };
   assert.equal((await api("PUT", `/products/${body.id}`, changed)).status, 200);
   const after = await read(body.id);
   assert.deepEqual(after.images, [input.images[1]]);
@@ -237,4 +237,65 @@ test("the home page shows four featured pieces, or keeps its illustrations while
   const html = await home();
   assert.doesNotMatch(html, new RegExp(`>${MARK} nổi bật`));
   assert.equal(html.includes("/san-pham?loai=day-chuyen"), others < 4);
+});
+
+test("a sale made while the form was open is not undone by saving it", async () => {
+  const id = await create({ sizes: [size({ quantity: 3 })] });
+  const opened = await read(id);
+  const [first] = opened.sizes;
+  const save = (quantity) => api("PUT", `/products/${id}`, { ...opened, name: `${MARK} sửa tên`, sizes: [{ ...first, quantity, quantityWas: 3 }] });
+  await api("POST", `/products/${id}/sold`, { sizeId: first.id });
+  assert.equal((await save(3)).status, 200, "a sale is no conflict");
+  assert.equal((await read(id)).sizes[0].quantity, 2);
+
+  const again = await read(id);
+  await api("POST", `/products/${id}/sold`, { sizeId: first.id });
+  await api("PUT", `/products/${id}`, { ...again, sizes: [{ ...first, quantity: 7, quantityWas: 2 }] });
+  assert.equal((await read(id)).sizes[0].quantity, 6, "five came in, one was sold");
+});
+
+test("a form opened before somebody else's change does not overwrite it", async () => {
+  const id = await create();
+  const opened = await read(id);
+  assert.equal((await api("PUT", `/products/${id}`, { ...opened, name: `${MARK} mới hơn` })).status, 200);
+  const late = await api("PUT", `/products/${id}`, { ...opened, name: `${MARK} cũ` });
+  assert.equal(late.status, 409);
+  assert.equal((await read(id)).name, `${MARK} mới hơn`);
+});
+
+test("posting again after a lost answer does not make a second piece", async () => {
+  const body = await piece();
+  const [a, b] = [await api("POST", "/products", body), await api("POST", "/products", { ...body, name: `${MARK} gửi lại` })];
+  assert.equal(a.body.id, b.body.id);
+  assert.equal((await read(a.body.id)).name, `${MARK} gửi lại`);
+  assert.equal((await fetch(BASE + body.images[0])).status, 200);
+});
+
+test("a photograph goes only when nothing uses it any more", async () => {
+  const shared = await photo();
+  const [a, b] = [await create({ images: [await photo(), shared] }), await create({ images: [await photo(), shared] })];
+  const { body } = await api("POST", "/collections", collection({ coverUrl: shared }));
+  await api("PATCH", `/products/${a}`, { hidden: true });
+  await api("DELETE", `/products/${a}`);
+  assert.equal((await fetch(BASE + shared)).status, 200);
+  const other = await read(b);
+  await api("PUT", `/products/${b}`, { ...other, images: [other.images[0]] });
+  assert.equal((await fetch(BASE + shared)).status, 200, "still a cover");
+  await api("DELETE", `/collections/${body.id}`);
+  assert.equal((await fetch(BASE + shared)).status, 404);
+});
+
+test("a link to a collection is introduced by its own name and picture", async () => {
+  const cover = await photo();
+  const { body } = await api("POST", "/collections", collection({ name: `${MARK} chia sẻ`, coverUrl: cover, productIds: [await create()] }));
+  const { slug } = await readCollection(body.id);
+  const og = async (path) => {
+    const html = await (await fetch(BASE + path)).text();
+    return (name) => html.match(new RegExp(`<meta property="og:${name}" content="([^"]*)"`))?.[1] ?? "";
+  };
+  const shared = await og(`/san-pham?dip=${slug}`);
+  assert.match(shared("title"), new RegExp(`${MARK} chia sẻ`));
+  assert.ok(shared("image").endsWith(cover), shared("image"));
+  assert.ok(shared("url").endsWith(`/san-pham?dip=${slug}`), shared("url"));
+  assert.match((await og("/san-pham"))("title"), /Trang sức tại tiệm/);
 });

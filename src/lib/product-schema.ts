@@ -11,7 +11,8 @@ const sizeSchema = z.object({
   id: z.uuid().optional(),
   label: z.string().trim().max(40, "Tên cỡ quá dài"),
   quantity: z.number({ error: "Chưa nhập số lượng" }).int().min(0, "Số lượng không hợp lệ").max(100_000),
-  weight: z.number().positive("Trọng lượng không hợp lệ").max(1000, "Trọng lượng quá lớn").multipleOf(0.001).nullable(),
+  quantityWas: z.number().int().min(0).optional(), // in stock when the form was opened
+  weight: z.number().positive("Trọng lượng không hợp lệ").max(1000, "Trọng lượng quá lớn").multipleOf(0.001, "Trọng lượng ghi tối đa 3 số lẻ").nullable(),
   labour: money,
   price: money,
 });
@@ -27,6 +28,7 @@ export const productSchema = z
     stone: z.string().trim().max(120, "Phần đá quá dài"),
     description: z.string().trim().max(2000, "Mô tả quá dài"),
     featured: z.boolean(),
+    updatedAt: z.iso.datetime({ offset: true }).nullable(), // of the piece as the form was opened with it; null: a new one
     collectionIds: z.array(z.uuid()).max(50),
     images: z
       .array(z.string().refine(isOwnImage, "Ảnh không hợp lệ"))
