@@ -58,12 +58,17 @@
   object-fit: cover;
 }
 .tray a:hover::after,
-.tray a:focus-visible::after {
+.tray a:focus-visible::after,
+.tray li[data-held] a::after {
   box-shadow: inset 0 0 0 2px #fbe3a6;
 }
-/* A finger opens the piece itself: the label is for the mouse and the keyboard, on wide screens */
-.label {
+/* A finger opens the piece itself: the closer look is for the mouse and the keyboard, on wide screens */
+.look {
   display: none;
+}
+.open {
+  composes: secondary from "../../components/brand/actions.module.css";
+  margin-top: 1rem;
 }
 
 /* Words on hairlines, as on the price board: the kind, and how many there are */
@@ -127,57 +132,51 @@
     margin-top: 2.25rem;
   }
 
-  /* A look at the piece from closer by, beside it and over the other half of the tray: three slots wide, never outside it */
-  .tray li {
+  /* A look at the piece from closer by, beside it, three slots wide and never outside the tray. The mouse can go over into it */
+  .bed {
     position: relative;
   }
-  .label {
+  .look {
     position: absolute;
-    z-index: 2;
+    z-index: 1;
     top: 0;
-    left: calc(100% + 0.625rem);
+    left: calc(var(--first) * (100% + 0.625rem) / 6); /* the first slot it covers */
     display: grid;
     grid-template-columns: 1.1fr 1fr;
     gap: 1.5rem;
-    width: calc(300% + 1.25rem);
+    width: calc(50% - 0.3125rem);
     min-height: max(19rem, min(26rem, 29.5vw)); /* tall enough to see the whole piece */
     padding: 1.625rem;
     --frame-corner: 3.5rem;
     --frame-ground: #17040a;
     box-shadow: 0 1.5rem 2.5rem #000000b3;
     text-align: left;
-    pointer-events: none; /* or it would stand in the way of the pieces under it */
-    visibility: hidden;
-    opacity: 0;
+    animation: appear 160ms;
     transition:
       opacity 160ms,
-      visibility 160ms;
+      visibility 160ms,
+      top 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      left 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      translate 320ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .tray li:nth-child(6n + 4) .label,
-  .tray li:nth-child(6n + 5) .label,
-  .tray li:nth-child(6n) .label {
+  .look[data-half="1"] {
     --from: 100%; /* it opens from the side of its slot */
-    right: calc(100% + 0.625rem);
-    left: auto;
   }
-  /* The last row looks upwards */
-  .tray li:nth-child(n + 7):nth-last-child(-n + 6) .label {
-    top: auto;
-    bottom: 0;
+  /* Under the first of three rows it stands on the bottom of the tray, so that one row always stays free */
+  .look[data-low] {
+    top: 100%;
+    translate: 0 -100%;
   }
-  .tray li:is(:hover, :focus-within) {
-    z-index: 1;
-  }
-  .tray li:is(:hover, :focus-within) .label {
-    visibility: visible;
-    opacity: 1;
-    transition-delay: 120ms; /* not for every piece the mouse only passes */
+  .look:not([data-open]) {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
   }
 
-  /* The first photograph large, the others in a row under it */
+  /* One photograph large, all of them in a row under it: the one the mouse goes over comes up */
   .photos {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     grid-template-rows: 1fr;
     gap: 0.375rem;
   }
@@ -190,19 +189,35 @@
     grid-column: 1 / -1;
     aspect-ratio: auto;
   }
+  .photos img {
+    object-fit: cover;
+  }
+  .photos > :first-child img {
+    opacity: 0;
+    transition: opacity 250ms;
+  }
+  .photos > :first-child img[data-shown] {
+    opacity: 1;
+  }
+  .photos > :not(:first-child)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px #e6b45059;
+    transition: box-shadow 200ms;
+  }
+  .photos > [data-shown]::after {
+    box-shadow: inset 0 0 0 2px #fbe3a6;
+  }
 
-  /* The lamp over the counter: its light goes over the large photograph as the mouse goes over the small one, and the metal
-     answers. Overlay hides nothing: it only makes light parts lighter. */
+  /* The lamp over the counter: its light goes over the large photograph with the mouse, and the metal answers. Overlay hides
+     nothing: it only makes light parts lighter. */
   .photos > :first-child::after {
     content: "";
     position: absolute;
     inset: 0;
     background: radial-gradient(circle at calc(var(--x, 0.5) * 100%) calc(var(--y, 0.5) * 100%), #fff1c9, transparent 45%);
     mix-blend-mode: overlay;
-    opacity: 0;
-    transition: opacity 400ms 500ms;
-  }
-  .tray li:hover .photos > :first-child::after {
     opacity: 0.75;
   }
 
@@ -216,11 +231,11 @@
     font-weight: 700;
     line-height: 1.3;
   }
-  .label dl {
+  .look dl {
     margin-block: 0.625rem;
     border-top: 1px solid #e6b45059;
   }
-  .label dl > div {
+  .look dl > div {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
@@ -228,11 +243,11 @@
     border-bottom: 1px solid #e6b4502e;
     line-height: 1.4;
   }
-  .label dt {
+  .look dt {
     flex: none;
     color: #d3aeaa;
   }
-  .label dd {
+  .look dd {
     text-align: right;
     overflow-wrap: anywhere;
   }
@@ -254,32 +269,60 @@
   }
 }
 
+/* Narrow slots: the photograph stays square, and is itself the way to the piece */
+@media (min-width: 860px) and (max-width: 1179px) {
+  .look {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    min-height: 0;
+    padding: 1.25rem;
+  }
+  .photos {
+    grid-template-rows: auto;
+    align-content: start;
+  }
+  .photos > :first-child {
+    aspect-ratio: 1;
+  }
+  .look dl {
+    font-size: 0.9375rem;
+  }
+  .open {
+    display: none;
+  }
+}
+
 /* Pointing at a piece: the others step back, the pen writes the corners of the frame, the picture opens like an iris from the
-   side of its slot, and the rest is laid out after it. All within 800 ms. */
+   side of its slot, and the rest is laid out after it. All within 700 ms. */
 @media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
-  .tray:has(li:is(:hover, :focus-within)) li:not(:hover, :focus-within) {
+  .tray:has([data-held]) li:not([data-held]) {
     opacity: 0.4;
   }
-  .tray li:is(:hover, :focus-within) .label {
+  .look {
     & > svg path {
-      animation: write 620ms 120ms cubic-bezier(0.5, 0, 0.2, 1) both;
+      animation: write 620ms cubic-bezier(0.5, 0, 0.2, 1) both;
     }
     & .photos > :first-child {
-      animation: iris 620ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: iris 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     & .photos > :not(:first-child),
     & .facts > *,
     & .facts dl > div {
-      animation: deal 420ms 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: deal 420ms 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     & .photos > :nth-child(3),
     & .facts dl > div:nth-child(2) {
-      animation-delay: 320ms;
+      animation-delay: 200ms;
     }
-    & .photos > :nth-child(4),
+    & .photos > :nth-child(n + 4),
     & .facts dl > div:nth-child(n + 3) {
-      animation-delay: 380ms;
+      animation-delay: 260ms;
     }
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
 @keyframes write {
@@ -324,7 +367,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .label {
+  .look,
+  .photos > :first-child img {
+    animation: none;
     transition: none;
   }
 }
