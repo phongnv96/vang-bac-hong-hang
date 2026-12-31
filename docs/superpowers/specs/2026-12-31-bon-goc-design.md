@@ -33,7 +33,7 @@ nằm lẫn với Nữ Trang, và trang chủ không nhắc tới trẻ em.
 | Chỉ bốn lối vào danh sách đã lọc | Nhanh, gọn | Góc nào cũng giống nhau, tích trữ vẫn chỉ dẫn về bảng giá |
 | Bày cả bốn nhóm trên trang chủ | Không phải bấm | Trang dài, nhóm chưa có hàng thì trống |
 
-## Hình ảnh: nét vẽ vàng
+## Hình ảnh: nét vẽ vàng, bạn hỏi tiệm trả lời
 
 ![Bản phác hướng đã chọn](2026-12-31-bon-goc-phac.webp)
 
@@ -44,27 +44,33 @@ Bản phác cho thấy ý, không phải số đo. Giá và món trong đó là 
 - Cùng hình đó đứng lớn ở đầu trang của góc, bên phải tên góc, nên bấm vào là biết mình tới đúng chỗ.
 - Hình tự vẽ ra một lần khi cuộn tới, rồi có một cử động nhỏ: chuông rung, mặt dây đung đưa. Rê chuột thì lặp lại, giống các
   biểu tượng hiện có. Khách tắt chuyển động thì hình đứng yên *(đề xuất)*.
-- Đã cân nhắc: "bạn hỏi, tiệm trả lời" (bốn câu hỏi lớn kèm câu trả lời) và tường ảnh. Lấy phần hay nhất của cách hỏi đáp: dòng
-  chữ vàng ở mỗi ô trả lời bằng hàng thật khi đã có hàng.
+- **Bạn hỏi, tiệm trả lời:** dưới tên mỗi góc là đúng câu khách hỏi ở quầy, rồi câu trả lời lớn màu vàng, lấy từ giá và hàng thật.
+  Câu hỏi và câu trả lời đó lặp lại ở đầu trang của góc.
+- Hướng không chọn: tường ảnh, vì tiệm chưa có ảnh thật.
 
 ## Bốn ô lối vào
 
 ```
 Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → món nổi bật → tiệm → sổ tích lũy → liên hệ
 
-              Bạn ghé tiệm vì việc gì?
- [chồng nhẫn]    [kiềng]            [lắc chuông]        [dây chuyền]
- Vàng tích trữ   Đồ cưới            Bạc cho bé          Vàng tây
- Một chỉ hôm nay Kiềng, lắc, nhẫn   Lắc, vòng, dây bạc  Trang sức 10K
- 17.400.000 đ    12 món, 1 đến 5 chỉ 8 món, từ 250.000 đ 14 món, từ 1.900.000 đ
+                          Bạn hỏi, tiệm trả lời
+ [chồng nhẫn]            [kiềng]               [lắc chuông]           [dây chuyền]
+ Vàng tích trữ           Đồ cưới               Bạc cho bé             Vàng tây
+ Hôm nay một chỉ         Đồ cưới có            Có đồ bạc              Mẫu nhẹ tiền
+ bao nhiêu?              loại mấy chỉ?         cho bé không?          nhất bao nhiêu?
+ 17.400.000 đ            1 đến 5 chỉ           8 món                  1.900.000 đ
+ giá tiệm đăng hôm nay   12 món đang có        từ 250.000 đ           14 món đang có
 ```
 
 - Bốn ô luôn hiện đủ, đúng thứ tự này, kể cả khi góc chưa có món. Điện thoại hai ô một hàng.
-- **Dòng chữ vàng** lấy từ hàng thật còn hàng:
-  - Vàng tích trữ: giá bán ra một chỉ Nhẫn Tròn hôm nay. Chưa đăng giá: "Xem giá nhẫn tròn".
-  - Đồ cưới: số món và khoảng số chỉ. Bạc cho bé, Vàng tây: số món và giá thấp nhất.
-  - Thiếu số chỉ hoặc giá thì chỉ ghi số món. Góc chưa có món còn hàng: "Hỏi mẫu qua Zalo".
+- **Câu trả lời** chỉ tính món còn hàng:
+  - Vàng tích trữ: giá bán ra một chỉ Nhẫn Tròn hôm nay. Chưa đăng giá: "Gọi tiệm hỏi giá".
+  - Đồ cưới: khoảng số chỉ, dưới ghi số món. Không món nào có số chỉ thì chỉ ghi số món.
+  - Bạc cho bé: số món, dưới ghi giá thấp nhất nếu có.
+  - Vàng tây: giá thấp nhất, dưới ghi số món. Không món nào có giá thì chỉ ghi số món.
+  - Góc chưa có món còn hàng: "Nhắn Zalo hỏi tiệm". Không trả lời "không có", vì tiệm có thợ làm theo mẫu.
   - "12 món" là số mẫu đang đăng, không phải số lượng tồn kho.
+- Cả ô là một đường dẫn vào góc, kể cả khi câu trả lời là gọi hay nhắn Zalo; nút gọi và Zalo thật nằm trong góc *(đề xuất)*.
 - Trên `/san-pham`, bốn ô này thay sáu ô "Bạn đang tìm gì?", hiện cả khi tiệm chưa đăng món nào.
 - Bộ lọc ở `/san-pham` thêm nhóm **Dịp**, để "Quà tặng" không mất lối vào *(đề xuất)*. Nhóm này gồm Quà tặng và các bộ đang trong
   mùa, có món. Bộ hết mùa hoặc không đặt ngày vẫn chỉ mở bằng link như hiện nay. Đồ cưới không nằm ở đây vì đã có góc riêng.
@@ -73,7 +79,7 @@ Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → món
 
 ## Bốn góc
 
-Mỗi góc có tên, một câu dẫn, hình vẽ của góc, và tiêu đề riêng khi gửi link. Ảnh kèm link là hình vẽ của góc đó, làm sẵn một
+Mỗi góc có tên, câu hỏi kèm câu trả lời, hình vẽ của góc, và tiêu đề riêng khi gửi link. Ảnh kèm link là hình vẽ của góc đó, làm sẵn một
 lần, không đổi theo hàng *(đề xuất)*. Góc chưa có món: nói tiệm đang đưa lên, có nút nhắn Zalo hỏi đúng nhóm đó. Thẻ món và
 trang từng món dùng lại như hiện nay.
 
@@ -82,11 +88,11 @@ trang từng món dùng lại như hiện nay.
 Khách hỏi: hôm nay mua hết bao nhiêu, bán lại được bao nhiêu?
 
 ```
-Nhẫn Tròn, giá tiệm đăng ngày 31/12        Mua hết          Bán lại hôm nay
-1 chỉ                                      17.400.000       17.000.000
-2 chỉ                                      34.800.000       34.000.000
-5 chỉ                                      87.000.000       85.000.000
-1 cây (10 chỉ)                            174.000.000      170.000.000
+Nhẫn Tròn, giá tiệm đăng ngày 31/12        Mua hết bao nhiêu?   Bán lại được bao nhiêu?
+1 chỉ                                      17.400.000           17.000.000
+2 chỉ                                      34.800.000           34.000.000
+5 chỉ                                      87.000.000           85.000.000
+1 cây (10 chỉ)                            174.000.000          170.000.000
 ```
 
 (Số trên là ví dụ.)
@@ -103,7 +109,8 @@ Khách hỏi: món này mấy chỉ, bao nhiêu tiền?
 - Gồm các món chủ tiệm chọn vào bộ "Đồ cưới". Tên và câu giới thiệu lấy từ bộ đó, chủ tiệm sửa được.
 - Chưa lọc: xếp thành từng nhóm Kiềng, Lắc và vòng, Nhẫn, Bông tai, Dây chuyền, Mặt dây, Khác. Nhóm trống thì ẩn. Mỗi nhóm hiện
   tối đa 8 món, còn nữa thì có nút "Xem cả … món", dẫn tới góc này đã lọc theo loại đó.
-- Lọc: **Số chỉ** (dưới 1, 1 đến dưới 2, 2 đến dưới 5, từ 5 *(đề xuất)*), Loại, Chất liệu, Còn hàng. Đã lọc thì hiện lưới đều.
+- Lọc: **Số chỉ** (dưới 1, 1 đến dưới 2, 2 đến dưới 5, từ 5 *(đề xuất)*), Loại, Chất liệu, Còn hàng. Đã lọc thì hiện lưới đều, và câu
+  trả lời đầu trang đổi theo, ví dụ "9 món, 2 đến dưới 5 chỉ". Góc Vàng tây cũng vậy.
 - Món nhiều cỡ khớp khi có một cỡ còn hàng nằm trong mức. Món đã hết sạch hàng thì xét mọi cỡ và đứng cuối, để khách còn hỏi đặt
   làm, giống cách lọc giá đang làm. Món chưa ghi số chỉ không thuộc mức nào, và trang nói rõ có bao nhiêu món như vậy.
 - Đây là danh sách đồ cưới **duy nhất**: mọi địa chỉ `/san-pham?dip=do-cuoi…` chuyển về `/do-cuoi`, giữ lại Loại, Chất liệu, Còn
@@ -146,7 +153,7 @@ và dịp.
 ## Ràng buộc
 
 - Giá tính một chỗ, theo ngày Việt Nam, như trang sản phẩm. Khách không bao giờ nhận được số lượng tồn.
-- Mất database: trang chủ vẫn mở được, bốn ô vẫn hiện nhưng không có số liệu. Các góc, trang sản phẩm và trang từng món hiện
+- Mất database: trang chủ vẫn mở được, bốn ô vẫn hiện hình, tên và câu hỏi, câu trả lời là "Gọi tiệm". Các góc, trang sản phẩm và trang từng món hiện
   "Trang đang không tải được" kèm nút gọi và Zalo; không được nói nhầm là chưa có món hay chưa đăng giá.
 - Bộ lọc nằm trên địa chỉ trang, chạy được khi chưa tải xong script. Giá trị lạ trên địa chỉ thì bỏ qua.
 - Giao diện theo `DESIGN.md`. Bảng ở góc tích trữ dùng giấy sổ như bảng tách giá. Dùng được bằng bàn phím và khi tắt chuyển động.
@@ -165,12 +172,12 @@ Các điều này không chặn việc làm, nhưng phải xong trước khi đ�
 - Đăng giá Nhẫn Tròn: ô trang chủ và bốn dòng ở góc tích trữ khớp phép nhân tay. Xóa giá thì không còn con số nào.
 - Đăng một lắc bạc trẻ em ba cỡ, giá cố định, có số chỉ: hiện ở Bạc cho bé với số chỉ và đúng tên các cỡ còn hàng, không hiện ở Vàng tây.
 - Đồ cưới lọc "2 đến dưới 5 chỉ" ra đúng món, kể cả món nhiều cỡ; món còn hàng không khớp nhờ một cỡ đã hết.
-- Dòng chữ vàng ở bốn ô khớp với đếm tay, và đổi theo khi bán hết hoặc đăng thêm.
+- Câu trả lời ở bốn ô khớp với đếm tay, và đổi theo khi bán hết hoặc đăng thêm.
 - Góc trống, tiệm chưa đăng món nào, và mất database đều hiện trang tử tế, đúng lý do, không có hàng mẫu.
 - Gửi link từng góc hiện đúng tên và ảnh của góc đó.
-- Xem được trên điện thoại 360 px và máy tính. Kiểm tra tự động cho: chia món vào góc, lọc số chỉ, dòng chữ vàng, bảng tích trữ.
+- Xem được trên điện thoại 360 px và máy tính. Kiểm tra tự động cho: chia món vào góc, lọc số chỉ, câu trả lời của bốn ô, bảng tích trữ.
 
 ## Để người làm quyết
 
-Cách chia file, tên tham số trên địa chỉ, bố cục chi tiết từng cỡ màn hình, câu chữ dẫn của từng góc trong tinh thần `PRODUCT.md`,
+Cách chia file, tên tham số trên địa chỉ, bố cục chi tiết từng cỡ màn hình, câu chữ phụ trong tinh thần `PRODUCT.md`,
 độ dày nét và cử động cụ thể của bốn hình vẽ.
