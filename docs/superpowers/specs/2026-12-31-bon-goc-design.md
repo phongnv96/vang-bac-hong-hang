@@ -108,7 +108,7 @@ Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → nhi�
 - Bộ lọc ở `/san-pham` thêm nhóm **Dịp**, để "Quà tặng" không mất lối vào *(đề xuất)*. Nhóm này gồm Quà tặng và các bộ đang trong
   mùa, có món. Bộ hết mùa hoặc không đặt ngày vẫn chỉ mở bằng link như hiện nay. Đồ cưới không nằm ở đây vì đã có góc riêng.
 - Phần "Trang sức cho ngày thường và ngày cưới" thay bằng **"Nhiều mẫu để chọn"** (bạn muốn phần này cho thấy sự đa dạng): một khay
-  trang sức 24 ngăn, mỗi ngăn một món, xen kẽ các loại; bên cạnh là danh sách loại kèm số mẫu, chỉ vào loại nào thì các món loại đó
+  trang sức 24 ngăn, mỗi ngăn một món, xen kẽ các loại; bên dưới là một hàng các loại kèm số mẫu, chỉ vào loại nào thì các món loại đó
   sáng lên. Ít món hơn thì khay 12 hoặc 8 ngăn; dưới 8 món còn hàng, hoặc chỉ có một loại, thì ẩn. Bốn ảnh mượn ở đó bỏ đi.
 - **Không công khai tiền công** (bạn quyết ngày 31/12/2026, thay cho cách tách tiền vàng và tiền công trước đây): thẻ món và trang
   từng món chỉ ghi giá trọn món. Chủ tiệm vẫn nhập tiền công như cũ.
