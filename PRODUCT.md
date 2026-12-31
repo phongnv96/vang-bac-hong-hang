@@ -36,7 +36,8 @@ lets a customer follow what their gold is worth at that same shop's price.
 - Customers sign in with Google. Zalo sign-in is planned, not available.
 - The owner posts pieces from a phone in `/admin`: photographs, kind, material, for whom, occasion, sizes, stock. Visitors see
   in stock or not, never how many. Buying happens at the counter: no cart, no payment.
-- A piece priced by weight costs today's selling price per chỉ times its weight, plus labour, both shown. Without today's
+- A piece priced by weight costs today's selling price per chỉ times its weight, plus labour. Visitors get the sum only: the
+  owner does not want the labour known (2026-12-31), so it does not leave the database for their pages. Without today's
   price it says to ask on Zalo. Silver is not priced by weight until the owner confirms the unit on the board.
 - Four corners, named by the owner for why people here come in: gold to save, wedding pieces (asked for one by one, by the chỉ),
   gold jewellery and silver, both for women, men and children. A piece finds its corner from its material, whom it is for and

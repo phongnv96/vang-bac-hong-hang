@@ -1,19 +1,24 @@
 import { listCollections, seasonWith } from "@/lib/collections";
 import { doorsOf, type Door } from "@/lib/corners";
+import { formatCode } from "@/lib/product-pricing";
 import { listPublicProducts, todayBoard } from "@/lib/products";
+import { variety } from "@/lib/variety";
 import type { PriceRow } from "@/types/prices";
 import type { Collection, PublicProduct } from "@/types/products";
+import type { TrayProps } from "./tray";
 
 interface Showcase {
   board: PriceRow[]; // that the rest was priced by
   doors: Door[];
   season: { collection: Collection; products: PublicProduct[] }[];
+  tray: TrayProps | null;
 }
 
 /** The shop's own pieces for the home page. Without the database the page stands as it does before any piece is posted. */
 export async function loadShowcase(): Promise<Showcase> {
   try {
     const [products, collections, board] = await Promise.all([listPublicProducts(), listCollections(), todayBoard()]);
+    const many = variety(products);
     return {
       board,
       doors: doorsOf({ products, collections, board }),
@@ -21,9 +26,13 @@ export async function loadShowcase(): Promise<Showcase> {
         collection,
         products: products.filter(({ collectionIds }) => collectionIds.includes(collection.id)),
       })),
+      tray: many && {
+        ...many,
+        pieces: many.pieces.map(({ code, name, images, kind }) => ({ href: `/san-pham/${formatCode(code)}`, name, image: images[0], kind })),
+      },
     };
   } catch (error) {
     console.error("[home] pieces not loaded:", error);
-    return { board: [], doors: doorsOf(), season: [] };
+    return { board: [], doors: doorsOf(), season: [], tray: null };
   }
 }

@@ -8,6 +8,7 @@ import { CornerDoors } from "@/features/products/components/corner-doors";
 import { SeasonBanner } from "@/features/products/components/season-banner";
 import { boardKey } from "@/lib/prices";
 import { loadShowcase } from "./showcase";
+import { Tray } from "./tray";
 import { ZaloQr } from "./zalo-qr";
 import { HomePrices } from "./home-prices";
 import { RingStage } from "./ring-stage";
@@ -20,7 +21,7 @@ const SERVICES: { name: string; icon: BrandIconName; text: string }[] = [
 ];
 
 export async function HomePage() {
-  const { board, doors, season } = await loadShowcase();
+  const { board, doors, season, tray } = await loadShowcase();
   return (
     <div className={styles.home}>
       <RingStage behind={<HomePrices pricedBy={boardKey(board)} />}>
@@ -68,6 +69,8 @@ export async function HomePage() {
           ))}
         </section>
       )}
+
+      {tray && <Tray {...tray} />}
 
       <section id="cua-hang" className={styles.shop}>
         <figure className={`${styles.shopPhoto} ${styles.opens}`}>

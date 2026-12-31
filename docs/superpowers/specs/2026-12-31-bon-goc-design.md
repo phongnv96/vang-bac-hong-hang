@@ -82,7 +82,7 @@ Bản phác cho thấy ý, không phải số đo. Giá và món trong đó là 
 ## Bốn ô lối vào
 
 ```
-Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → giá một món → tiệm → sổ tích lũy → liên hệ
+Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → nhiều mẫu → tiệm → sổ tích lũy → liên hệ
 
                           Bạn hỏi, tiệm trả lời
  [hai nhẫn trơn]         [kiềng]               [dây chuyền nữ]        [lắc chuông]
@@ -107,9 +107,11 @@ Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → giá
 - Trên `/san-pham`, bốn ô này thay sáu ô "Bạn đang tìm gì?", hiện cả khi tiệm chưa đăng món nào.
 - Bộ lọc ở `/san-pham` thêm nhóm **Dịp**, để "Quà tặng" không mất lối vào *(đề xuất)*. Nhóm này gồm Quà tặng và các bộ đang trong
   mùa, có món. Bộ hết mùa hoặc không đặt ngày vẫn chỉ mở bằng link như hiện nay. Đồ cưới không nằm ở đây vì đã có góc riêng.
-- Phần "Trang sức cho ngày thường và ngày cưới" thay bằng **"Giá một món gồm những gì?"** (bạn yêu cầu, sau khi thử ảnh lớn và kệ
-  trưng bày): một món nổi bật ở giữa, tiền vàng bên trái, tiền công bên phải, tổng ở dưới. Lấy món nổi bật mới nhất còn hàng, tính
-  theo cân nặng và hôm nay đã có giá; không có món như vậy thì phần này ẩn. Bốn ảnh mượn ở đó bỏ đi.
+- Phần "Trang sức cho ngày thường và ngày cưới" thay bằng **"Nhiều mẫu để chọn"** (bạn muốn phần này cho thấy sự đa dạng): một khay
+  trang sức 24 ngăn, mỗi ngăn một món, xen kẽ các loại; bên cạnh là danh sách loại kèm số mẫu, chỉ vào loại nào thì các món loại đó
+  sáng lên. Ít món hơn thì khay 12 hoặc 8 ngăn; dưới 8 món còn hàng, hoặc chỉ có một loại, thì ẩn. Bốn ảnh mượn ở đó bỏ đi.
+- **Không công khai tiền công** (bạn quyết ngày 31/12/2026, thay cho cách tách tiền vàng và tiền công trước đây): thẻ món và trang
+  từng món chỉ ghi giá trọn món. Chủ tiệm vẫn nhập tiền công như cũ.
 
 ## Bốn góc
 
@@ -131,8 +133,8 @@ Nhẫn Tròn, giá tiệm đăng ngày 31/12        Mua hết bao nhiêu?   Bán
 
 (Số trên là ví dụ.)
 
-- "Mua hết" = giá **bán ra** × số chỉ. "Bán lại" = giá **mua vào** × số chỉ. Dưới bảng ghi: giá tại tiệm, chưa gồm tiền công
-  nếu món có công, gọi để chốt giá.
+- "Mua hết" = giá **bán ra** × số chỉ. "Bán lại" = giá **mua vào** × số chỉ. Dưới bảng ghi: giá vàng tính theo
+  chỉ, giá trọn một món có thể khác, gọi để chốt giá.
 - Thiếu một chiều giá thì cột đó để dấu gạch. Thiếu cả hai thì thay bảng bằng "Tiệm chưa đăng giá hôm nay" và nút gọi.
 - Dưới bảng: nút Gọi và Nhắn Zalo, lối vào sổ tích lũy, rồi các món Nhẫn Tròn đang đăng (không có thì ẩn phần này).
 
@@ -183,7 +185,7 @@ và dịp.
 - Mất database: trang chủ vẫn mở được, bốn ô vẫn hiện hình, tên và câu hỏi, câu trả lời là "Gọi tiệm". Các góc, trang sản phẩm và trang từng món hiện
   "Trang đang không tải được" kèm nút gọi và Zalo; không được nói nhầm là chưa có món hay chưa đăng giá.
 - Bộ lọc nằm trên địa chỉ trang, chạy được khi chưa tải xong script. Giá trị lạ trên địa chỉ thì bỏ qua.
-- Giao diện theo `DESIGN.md`. Bảng ở góc tích trữ dùng giấy sổ như bảng tách giá. Dùng được bằng bàn phím và khi tắt chuyển động.
+- Giao diện theo `DESIGN.md`. Bảng ở góc tích trữ dùng giấy sổ như phiếu giá của từng món. Dùng được bằng bàn phím và khi tắt chuyển động.
 - Không đổi cấu trúc database, không thêm thư viện.
 
 ## Cần tiệm xác nhận

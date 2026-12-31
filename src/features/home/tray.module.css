@@ -1,0 +1,156 @@
+/* A jeweller's tray on the counter: velvet slots in a gilt rim */
+
+.counter {
+  display: grid;
+  gap: 1.75rem clamp(2rem, 5vw, 5rem);
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 4vw, 4rem);
+  background: #21060d;
+}
+.counter > * {
+  min-width: 0;
+}
+
+.lead {
+  max-width: 30rem;
+  margin-top: 1rem;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.tray {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.375rem;
+  padding: 0.625rem;
+  background: linear-gradient(160deg, #5a0f22, #2f0912 60%);
+  border: 0.1875rem solid;
+  border-image: linear-gradient(160deg, #fbe3a6, #d6a145 40%, #7d4f17 75%, #e6b450) 1;
+  filter: drop-shadow(0 1.75rem 1.75rem #0000008c);
+}
+
+.tray li {
+  transition:
+    opacity 300ms,
+    filter 300ms;
+}
+.tray li[data-off] {
+  opacity: 0.16;
+  filter: saturate(0.4);
+}
+.tray a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: #3f0f1b;
+}
+/* The slot is sunk into the tray */
+.tray a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0.375rem 0.625rem #000000b3,
+    inset 0 0 0 1px #e6b45059;
+  transition: box-shadow 300ms;
+}
+.tray img {
+  object-fit: cover;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tray a:hover::after,
+.tray a:focus-visible::after {
+  box-shadow: inset 0 0 0 2px #fbe3a6;
+}
+.tray a:hover img {
+  transform: scale(1.08);
+}
+
+.named {
+  display: none;
+}
+
+/* Words on hairlines, as on the price board: the kind, and how many there are */
+.kinds ul {
+  border-bottom: 1px solid #e6b45059;
+}
+.kinds li a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid #e6b45059;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 700;
+  transition: color 200ms;
+}
+.kinds li a:hover,
+.kinds li a:focus-visible {
+  color: #fbe3a6;
+}
+.kinds li span:last-child {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: #d3aeaa;
+}
+
+.all {
+  composes: secondary from "../../components/brand/actions.module.css";
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 860px) {
+  .counter {
+    grid-template-columns: minmax(17rem, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .side {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+  .tray {
+    gap: 0.5rem;
+    padding: 0.875rem;
+  }
+  .tray[data-size="24"] {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .named {
+    display: block;
+    height: 1.75rem;
+    margin-top: 1.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: center;
+    color: #fbe3a6;
+  }
+}
+
+/* The pieces are laid into their slots, once */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .tray a {
+      animation: lay linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes lay {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tray img {
+    transition: none;
+  }
+  .tray a:hover img {
+    transform: none;
+  }
+}
