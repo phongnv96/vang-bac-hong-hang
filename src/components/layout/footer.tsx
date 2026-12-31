@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Facebook, MapPin, Phone, Mail } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
+import { SHOP_PHONE, ZALO_URL } from "@/configs/contact";
 
 export function Footer() {
   return (
@@ -31,7 +32,7 @@ export function Footer() {
               </li>
               <li className="flex items-center">
                 <Phone className="w-5 h-5 mr-3 text-primary shrink-0" />
-                <span>098x.xxx.xxx</span>
+                <a href={`tel:${SHOP_PHONE}`} className="hover:text-primary transition-colors">{SHOP_PHONE}</a>
               </li>
               <li className="flex items-center">
                 <Mail className="w-5 h-5 mr-3 text-primary shrink-0" />
@@ -74,7 +75,9 @@ export function Footer() {
               <a href="#" className="w-10 h-10 rounded-full border border-primary/30 flex items-center justify-center text-primary/80 hover:bg-primary hover:text-primary-foreground transition-all">
                 <Facebook className="w-5 h-5" />
               </a>
-              {/* Add more social icons here like Zalo, Instagram */}
+              <a href={ZALO_URL} target="_blank" rel="noopener noreferrer" className="h-10 px-4 rounded-full border border-primary/30 flex items-center justify-center text-sm font-semibold text-primary/80 hover:bg-primary hover:text-primary-foreground transition-all">
+                Zalo
+              </a>
             </div>
             
             <div className="p-4 bg-primary/5 rounded-md border border-primary/10">

@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Check, ShieldCheck, Phone } from "lucide-react";
+import { ZALO_URL } from "@/configs/contact";
+import { ArrowLeft, Check, ShieldCheck, MessageCircle } from "lucide-react";
 import { Product } from "../types";
 import { OrderFormDialog } from "../components/order-form-dialog";
 import { ReviewSection } from "../components/review-section";
@@ -124,9 +125,11 @@ export function ProductDetailContainer({ id }: { id: string }) {
             {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-4">
               <OrderFormDialog productName={MOCK_PRODUCT.name} />
-              <Button size="lg" variant="outline" className="flex-1 border-primary text-primary h-14 text-sm tracking-widest uppercase font-semibold rounded-none hover:bg-primary/10 hover:text-primary">
-                <Phone className="w-4 h-4 mr-2" />
-                GỌI QUA ZALO
+              <Button asChild size="lg" variant="outline" className="flex-1 border-primary text-primary h-14 text-sm tracking-widest uppercase font-semibold rounded-none hover:bg-primary/10 hover:text-primary">
+                <a href={ZALO_URL} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  NHẮN QUA ZALO
+                </a>
               </Button>
             </div>
             

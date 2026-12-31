@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { formatVND } from "@/lib/utils";
 import { type PriceRow } from "@/types/prices";
 import { DEFAULT_PRICES } from "@/configs/prices";
+import { SHOP_PHONE } from "@/configs/contact";
 import { loadTvChartHistory } from "@/lib/load-tv-chart-payload";
 import "./index.css";
 
@@ -308,7 +309,7 @@ export default async function Home() {
               <div>
                 Liên hệ:{" "}
                 <span className="text-contact-val" style={{ color: "#f5d27a", textShadow: "0 0 15px rgba(245,210,122,0.4)", marginLeft: "1vw", letterSpacing: "0.05em", fontWeight: 900 }}>
-                  0977975626
+                  {SHOP_PHONE}
                 </span>
               </div>
               <div style={{ marginLeft: "2vw", marginRight: "2vw", color: "rgba(201,168,76,0.4)" }}>|</div>

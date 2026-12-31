@@ -8,6 +8,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Logo } from "@/components/ui/logo";
+import { SHOP_PHONE } from "@/configs/contact";
 import { DesktopAuth, MobileAuth } from "./header-auth";
 
 const NAVIGATION_LINKS = [
@@ -46,9 +47,11 @@ export function Header() {
         {/* Desktop Call To Action */}
         <div className="hidden md:flex items-center gap-4">
           <DesktopAuth />
-          <Button className="bg-primary text-primary-foreground font-semibold hover:brightness-110">
-            <Phone className="w-4 h-4 mr-2" />
-            098x.xxx.xxx
+          <Button asChild className="bg-primary text-primary-foreground font-semibold hover:brightness-110">
+            <a href={`tel:${SHOP_PHONE}`}>
+              <Phone className="w-4 h-4 mr-2" />
+              {SHOP_PHONE}
+            </a>
           </Button>
         </div>
 
@@ -84,9 +87,11 @@ export function Header() {
                 ))}
               </nav>
               <div className="mt-8">
-                <Button className="w-full bg-primary text-primary-foreground font-bold py-6">
-                  <Phone className="w-5 h-5 mr-3" />
-                  GỌI TƯ VẤN NGAY
+                <Button asChild className="w-full bg-primary text-primary-foreground font-bold py-6">
+                  <a href={`tel:${SHOP_PHONE}`}>
+                    <Phone className="w-5 h-5 mr-3" />
+                    GỌI TƯ VẤN NGAY
+                  </a>
                 </Button>
               </div>
             </SheetContent>
