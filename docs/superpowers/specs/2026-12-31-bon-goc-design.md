@@ -10,6 +10,9 @@ Bạn cho biết: tiệm ở quê, khách chủ yếu tới vì **vàng tích tr
 cưới hỏi **từng món, theo chỉ**. Vậy mở trang ra phải thấy ngay bốn việc đó, và mỗi góc trả lời đúng câu khách hay hỏi, để
 họ gọi, nhắn Zalo hoặc ghé tiệm.
 
+Bạn cho biết thêm: bạc và vàng trang sức đều có đủ loại cho **nữ, nam và trẻ em**. Nên hai góc sau gọi là **Trang sức vàng** và
+**Trang sức bạc**, và bên trong chia theo người đeo.
+
 Hiện nay vàng tích trữ chỉ là ô cuối dẫn về bảng giá, đồ cưới là một danh sách chung, bạc trẻ em không có lối riêng, vàng tây
 nằm lẫn với Nữ Trang, và trang chủ không nhắc tới trẻ em.
 
@@ -33,6 +36,24 @@ nằm lẫn với Nữ Trang, và trang chủ không nhắc tới trẻ em.
 | Chỉ bốn lối vào danh sách đã lọc | Nhanh, gọn | Góc nào cũng giống nhau, tích trữ vẫn chỉ dẫn về bảng giá |
 | Bày cả bốn nhóm trên trang chủ | Không phải bấm | Trang dài, nhóm chưa có hàng thì trống |
 
+## Cách sắp xếp
+
+Khách trả lời hai câu, theo đúng thứ tự họ nghĩ:
+
+```
+1. Tới vì việc gì?      Vàng tích trữ   Đồ cưới      Trang sức vàng     Trang sức bạc
+2. Rồi mới tới:         mấy chỉ         mấy chỉ      cho ai             cho ai
+                        1 · 2 · 5 · 10  Kiềng · Lắc  Nữ · Nam · Bé      Bé · Nữ · Nam
+                                        Nhẫn · Bông  rồi tới loại, giá  rồi tới loại, giá
+```
+
+- Câu 2 có nút ngay dưới mỗi ô, nên từ trang chủ bấm **một lần** là tới "bạc cho bé" hay "vàng cho nam".
+- Bạc đặt **Bé** trước, vàng đặt **Nữ** trước, theo thứ khách ở quê hỏi nhiều nhất *(đề xuất)*.
+- Mỗi món tự vào đúng chỗ từ những gì chủ tiệm đã chọn khi đăng: chất liệu, cho ai, dịp. Không phải chọn thêm mục nào.
+  - Chất liệu Nhẫn Tròn: Vàng tích trữ. Nữ Trang hoặc Vàng Tây 10K: Trang sức vàng. Bạc: Trang sức bạc.
+  - Chọn vào bộ Đồ cưới thì có thêm ở góc Đồ cưới, vẫn còn ở góc theo chất liệu.
+  - Món cho cả nam và nữ hiện ở cả hai phần. Chất liệu "Khác" chỉ nằm ở trang tất cả sản phẩm.
+
 ## Hình ảnh: món đồ như thật trên nền nhung, bạn hỏi tiệm trả lời
 
 ![Bản phác hướng đã chọn](2026-12-31-bon-goc-phac.webp)
@@ -43,10 +64,10 @@ Bản phác cho thấy ý, không phải số đo. Giá và món trong đó là 
 
   | Góc | Món |
   |---|---|
-  | Vàng tích trữ | Chồng nhẫn tròn trơn, một chiếc dựng phía trước |
-  | Đồ cưới | Đôi vòng vàng đốt trúc |
-  | Bạc cho bé | Lắc bạc hở, treo bốn chuông, trên nền ánh bạc để tách hẳn khỏi vàng |
-  | Vàng tây | Dây chuyền mắt xích, mặt ngọc trai |
+  | Vàng tích trữ | Hai chiếc nhẫn tròn trơn |
+  | Đồ cưới | Kiềng vàng chạm hoa lá |
+  | Trang sức vàng | Dây chuyền nữ mảnh, mặt hoa đính đá, có giọt và các hạt nhỏ dọc dây |
+  | Trang sức bạc | Lắc bạc trẻ em treo bốn chuông, trên nền ánh bạc để tách hẳn khỏi vàng |
 
 - Bốn hình do mình dựng 3D, dựa theo ảnh vàng cưới Việt Nam bạn đã xem, cùng màu vàng và ánh đèn với cặp nhẫn đầu trang chủ. Không
   dùng ảnh của ai nên không vướng bản quyền. Hình nền trong suốt, mỗi hình dưới 150 KB.
@@ -64,23 +85,25 @@ Bản phác cho thấy ý, không phải số đo. Giá và món trong đó là 
 Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → món nổi bật → tiệm → sổ tích lũy → liên hệ
 
                           Bạn hỏi, tiệm trả lời
- [chồng nhẫn]            [đôi vòng]            [lắc chuông]           [dây chuyền]
- Vàng tích trữ           Đồ cưới               Bạc cho bé             Vàng tây
- Hôm nay một chỉ         Đồ cưới có            Có đồ bạc              Mẫu nhẹ tiền
- bao nhiêu?              loại mấy chỉ?         cho bé không?          nhất bao nhiêu?
- 17.400.000 đ            1 đến 5 chỉ           8 món                  1.900.000 đ
- giá tiệm đăng hôm nay   12 món đang có        từ 250.000 đ           14 món đang có
+ [hai nhẫn trơn]         [kiềng]               [dây chuyền nữ]        [lắc chuông]
+ Vàng tích trữ           Đồ cưới               Trang sức vàng         Trang sức bạc
+ Hôm nay một chỉ         Đồ cưới có            Mẫu nhẹ tiền           Có đồ bạc
+ bao nhiêu?              loại mấy chỉ?         nhất bao nhiêu?        cho bé không?
+ 17.400.000 đ            1 đến 5 chỉ           1.900.000 đ            8 món cho bé
+ giá tiệm đăng hôm nay   12 món đang có        24 món đang có         từ 250.000 đ
+ [Tính theo số chỉ]      [Kiềng][Lắc][Nhẫn]     [Nữ][Nam][Bé]          [Bé][Nữ][Nam]
 ```
 
 - Bốn ô luôn hiện đủ, đúng thứ tự này, kể cả khi góc chưa có món. Điện thoại hai ô một hàng.
 - **Câu trả lời** chỉ tính món còn hàng:
   - Vàng tích trữ: giá bán ra một chỉ Nhẫn Tròn hôm nay. Chưa đăng giá: "Gọi tiệm hỏi giá".
   - Đồ cưới: khoảng số chỉ, dưới ghi số món. Không món nào có số chỉ thì chỉ ghi số món.
-  - Bạc cho bé: số món, dưới ghi giá thấp nhất nếu có.
-  - Vàng tây: giá thấp nhất, dưới ghi số món. Không món nào có giá thì chỉ ghi số món.
+  - Trang sức vàng: giá thấp nhất, dưới ghi số món. Không món nào có giá thì chỉ ghi số món.
+  - Trang sức bạc: số món cho bé, dưới ghi giá thấp nhất của chúng nếu có. Chưa có món cho bé thì hỏi "Có những đồ bạc nào?" và ghi
+    số món bạc.
   - Góc chưa có món còn hàng: "Nhắn Zalo hỏi tiệm". Không trả lời "không có", vì tiệm có thợ làm theo mẫu.
   - "12 món" là số mẫu đang đăng, không phải số lượng tồn kho.
-- Cả ô là một đường dẫn vào góc, kể cả khi câu trả lời là gọi hay nhắn Zalo; nút gọi và Zalo thật nằm trong góc *(đề xuất)*.
+- Hình, tên, câu hỏi và câu trả lời là một đường dẫn vào góc. Các nút bên dưới dẫn vào góc đã chọn sẵn; nút nào chưa có món thì ẩn.
 - Trên `/san-pham`, bốn ô này thay sáu ô "Bạn đang tìm gì?", hiện cả khi tiệm chưa đăng món nào.
 - Bộ lọc ở `/san-pham` thêm nhóm **Dịp**, để "Quà tặng" không mất lối vào *(đề xuất)*. Nhóm này gồm Quà tặng và các bộ đang trong
   mùa, có món. Bộ hết mùa hoặc không đặt ngày vẫn chỉ mở bằng link như hiện nay. Đồ cưới không nằm ở đây vì đã có góc riêng.
@@ -120,32 +143,25 @@ Khách hỏi: món này mấy chỉ, bao nhiêu tiền?
 - Chưa lọc: xếp thành từng nhóm Kiềng, Lắc và vòng, Nhẫn, Bông tai, Dây chuyền, Mặt dây, Khác. Nhóm trống thì ẩn. Mỗi nhóm hiện
   tối đa 8 món, còn nữa thì có nút "Xem cả … món", dẫn tới góc này đã lọc theo loại đó.
 - Lọc: **Số chỉ** (dưới 1, 1 đến dưới 2, 2 đến dưới 5, từ 5 *(đề xuất)*), Loại, Chất liệu, Còn hàng. Đã lọc thì hiện lưới đều, và câu
-  trả lời đầu trang đổi theo, ví dụ "9 món, 2 đến dưới 5 chỉ". Góc Vàng tây cũng vậy.
+  trả lời đầu trang đổi theo, ví dụ "9 món, 2 đến dưới 5 chỉ". Hai góc trang sức cũng vậy.
 - Món nhiều cỡ khớp khi có một cỡ còn hàng nằm trong mức. Món đã hết sạch hàng thì xét mọi cỡ và đứng cuối, để khách còn hỏi đặt
   làm, giống cách lọc giá đang làm. Món chưa ghi số chỉ không thuộc mức nào, và trang nói rõ có bao nhiêu món như vậy.
 - Đây là danh sách đồ cưới **duy nhất**: mọi địa chỉ `/san-pham?dip=do-cuoi…` chuyển về `/do-cuoi`, giữ lại Loại, Chất liệu, Còn
   hàng và bỏ các mục lọc mà góc này không có.
 
-### Bạc cho bé `/bac-cho-be`
+### Trang sức vàng `/trang-suc-vang` và Trang sức bạc `/trang-suc-bac`
 
-Khách hỏi: có cỡ cho bé nhà mình không?
+Khách hỏi: có món nào cho người này, vừa tiền?
 
-- Phần đầu: món **Bạc** cho **Trẻ em**. Dưới dòng số chỉ, thẻ món ghi thêm các cỡ còn hàng, ví dụ "Cỡ: 1 tuổi, 2 tuổi", lấy
-  đúng tên cỡ chủ tiệm gõ. Món chỉ có một cỡ không có tên cỡ thì không có dòng này; chủ tiệm ghi cỡ vào tên món nếu cần.
-- Phần dưới "Vàng cho bé": món cho Trẻ em bằng Nhẫn Tròn, Nữ Trang hoặc Vàng Tây 10K, thẻ món ghi như trên. Không có thì ẩn.
-- Không có bộ lọc, vì số món ít *(đề xuất)*.
-
-### Vàng tây `/vang-tay`
-
-Khách hỏi: có mẫu nào vừa tiền?
-
-- Gồm món có chất liệu **Vàng Tây 10K**, đúng tên trên bảng giá. Nữ Trang vẫn nằm ở trang sản phẩm.
-- Chưa lọc: xếp theo nhóm loại như Đồ cưới, nhưng Nhẫn, Dây chuyền, Lắc và vòng, Bông tai lên trước *(đề xuất)*.
-- Lọc: Loại, Giá (các mức đang có), Còn hàng.
-- Món tính theo cân nặng mà hôm nay tiệm chưa đăng giá Vàng Tây 10K thì hiện "Nhắn Zalo hỏi giá", và trang nói rõ có bao nhiêu
-  món không lọc theo giá được. Món giá cố định thì không phụ thuộc bảng giá.
-
-Một món có thể nằm ở nhiều góc, ví dụ nhẫn cưới vàng tây. Như vậy là đúng ý.
+- Vàng gồm Nữ Trang và Vàng Tây 10K. Bạc gồm mọi món chất liệu Bạc.
+- Chưa lọc: chia thành từng phần theo người đeo. Vàng: Cho nữ, Cho nam, Cho bé. Bạc: Cho bé, Cho nữ, Cho nam. Mỗi phần tối đa 8 món,
+  có nút "Xem cả … món". Phần trống thì ẩn.
+- Lọc: **Cho ai**, Loại, Giá (các mức đang có), Còn hàng. Riêng góc vàng có thêm Loại vàng: Nữ Trang, Vàng Tây 10K.
+- Món cho **Trẻ em** ở cả hai góc ghi thêm dòng cỡ còn hàng, ví dụ "Cỡ: 1 tuổi, 2 tuổi", lấy đúng tên cỡ chủ tiệm gõ. Món chỉ có
+  một cỡ không có tên cỡ thì không có dòng này; chủ tiệm ghi cỡ vào tên món nếu cần.
+- Cuối phần cho bé của mỗi góc có một dòng dẫn sang góc kia: "Xem vàng cho bé", "Xem bạc cho bé" *(đề xuất)*.
+- Món tính theo cân nặng mà hôm nay tiệm chưa đăng giá thì hiện "Nhắn Zalo hỏi giá", và trang nói rõ có bao nhiêu món không lọc
+  theo giá được.
 
 ## Số chỉ nổi rõ
 
@@ -180,8 +196,9 @@ Các điều này không chặn việc làm, nhưng phải xong trước khi đ�
 ## Biết là xong khi
 
 - Đăng giá Nhẫn Tròn: ô trang chủ và bốn dòng ở góc tích trữ khớp phép nhân tay. Xóa giá thì không còn con số nào.
-- Đăng một lắc bạc trẻ em ba cỡ, giá cố định, có số chỉ: hiện ở Bạc cho bé với số chỉ và đúng tên các cỡ còn hàng, không hiện ở Vàng tây.
+- Đăng một lắc bạc trẻ em ba cỡ, giá cố định, có số chỉ: hiện ở Trang sức bạc, phần Cho bé, với số chỉ và đúng tên các cỡ còn hàng; không hiện ở Trang sức vàng.
 - Đồ cưới lọc "2 đến dưới 5 chỉ" ra đúng món, kể cả món nhiều cỡ; món còn hàng không khớp nhờ một cỡ đã hết.
+- Món cho cả nam và nữ hiện ở cả hai phần. Bấm "Bé" dưới ô bạc ra đúng các món bạc trẻ em.
 - Câu trả lời ở bốn ô khớp với đếm tay, và đổi theo khi bán hết hoặc đăng thêm.
 - Góc trống, tiệm chưa đăng món nào, và mất database đều hiện trang tử tế, đúng lý do, không có hàng mẫu.
 - Gửi link từng góc hiện đúng tên và hình của góc đó.
