@@ -48,7 +48,7 @@ export interface PublicSize {
   price: Price;
 }
 
-export interface PublicProduct extends Omit<Product, "sizes" | "hidden" | "pricing"> {
+export interface PublicProduct extends Omit<Product, "sizes" | "hidden"> {
   sizes: PublicSize[];
   inStock: boolean;
   from: { price: Price; several: boolean };

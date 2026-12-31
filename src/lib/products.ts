@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { PoolClient } from "pg";
 import { NEW_DAYS } from "@/configs/products";
 import { AdminError } from "@/lib/admin-api";
@@ -54,6 +55,7 @@ function toPublic(product: VisibleProduct, sell: Map<Material, number>): PublicP
     kind: product.kind,
     material: product.material,
     materialNote: product.materialNote,
+    pricing: product.pricing,
     audiences: product.audiences,
     stone: product.stone,
     description: product.description,
@@ -77,13 +79,14 @@ export async function listPublicProducts(): Promise<PublicProduct[]> {
   return rows.map((product) => toPublic(product, sell));
 }
 
-export async function getPublicProduct(code: number): Promise<PublicProduct | null> {
+/** Once per request, for the page and its metadata alike. */
+export const getPublicProduct = cache(async (code: number): Promise<PublicProduct | null> => {
   const [{ rows }, sell] = await Promise.all([
     db.query<VisibleProduct>(`${FOR_VISITORS} AND p.code = $1`, [code]),
     todaySellPrices(),
   ]);
   return rows[0] ? toPublic(rows[0], sell) : null;
-}
+});
 
 const notFound = () => new AdminError(404, "Không tìm thấy món này");
 

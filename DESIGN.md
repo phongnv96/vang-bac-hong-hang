@@ -176,7 +176,7 @@ Near-black wine reds with one warm metal; every neutral is tinted toward the vel
 - **Blush White** (`foreground`): text on velvet. **Dusty Rose** (`muted-foreground`): notes and secondary text.
 - **Ivory Enamel** (`enamel`): the letters of the shop's name and of section titles on velvet, with a golden edge. **Wine Enamel** (`enamel-wine`): the same letters on the gold field and on paper.
 - **Lacquer** (`lacquer`): the ground of the price board, at 70% under a wine glow from its top edge.
-- **Ivory Paper** (`paper-light` to `paper`): the pages of the account book and the jewellery tag, nowhere else.
+- **Ivory Paper** (`paper-light` to `paper`): the pages of the account book, the jewellery tag, and the price sheet of a piece, nowhere else.
 - **Gain Green** (`gain`): a profit figure on paper, always with its plus sign.
 
 ### Named Rules
@@ -264,6 +264,9 @@ A square-cornered photograph linking to the products. Below it, on one line: a 2
 
 ### Account book
 The ledger section is one open book, centred, at most 78rem wide: two equal pages of ivory paper that sink into the spine, gilt page edges below, a soft shadow on the velvet. Invitation left, sample entry right, both centred in height. On paper, text is Velvet Stage wine, rules are Gold Rule, a gain is deep green (#17603a) and the result closes with a double line. It opens flat as it scrolls in. Below 860px the pages lie one above the other.
+
+### Price sheet
+On the page of a piece, beside the photograph: a slip of the account book's paper that counts as the counter does. Today's price of one chỉ, the gold, the labour, and the sum closed with a double line. A fixed price has only the sum. Without a price the paper says why, and to ask on Zalo.
 
 ### Jewellery tag
 In the closing contact section, right half, from 860px up: a paper tag with cut corners and a gold edge, 20rem wide, on a gold thread through an eyelet. It carries the name, the Zalo QR code (`zalo-qr.tsx`, dark wine on paper, always scannable) and one line. It swings out as it scrolls in and rests at -3 degrees. On small screens it is left out, the Zalo button does the same.

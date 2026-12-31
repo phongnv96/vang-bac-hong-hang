@@ -206,7 +206,250 @@
   font-size: 1.25rem;
 }
 
+/* One piece */
+
+.back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  padding: 0.625rem 0;
+  color: var(--gold-light);
+  text-decoration: underline 1px #e6b45080;
+  text-underline-offset: 0.4em;
+}
+
+.detail {
+  display: grid;
+  gap: 2rem clamp(2rem, 5vw, 4.5rem);
+}
+
+.detail > * {
+  min-width: 0;
+}
+
+.title {
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.strip {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.strip .frame {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 1;
+  scroll-snap-align: start;
+  background: #3f0f1b;
+  cursor: zoom-in;
+}
+
+.strip .frame:focus-visible {
+  outline-offset: -4px;
+}
+
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.thumbs button {
+  position: relative;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  opacity: 0.65;
+  cursor: pointer;
+}
+
+.thumbs button[aria-current] {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--gold, #e6b450);
+}
+
+.thumbs img {
+  object-fit: cover;
+}
+
+.enlarged {
+  --gold-light: #fbe3a6;
+  display: block;
+  width: 100vw;
+  max-width: none !important;
+  height: 100dvh;
+  padding: 0;
+  border: 0;
+  background: #17040a;
+}
+
+.enlarged img {
+  object-fit: contain;
+}
+
+.enlargedBar {
+  position: absolute;
+  inset: auto 0 1.25rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.enlargedBar button:disabled {
+  opacity: 0.4;
+}
+
+.offer {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.sizes legend {
+  margin-bottom: 0.5rem;
+  color: var(--rose);
+}
+
+.sizes input {
+  position: absolute;
+  opacity: 0;
+}
+
+.sizes label > span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1px solid #e6b45099;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sizes input:checked + span {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #21060d;
+}
+
+.sizes input:focus-visible + span {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.sizes small {
+  font-weight: 500;
+}
+
+.availability {
+  margin-bottom: 0.75rem;
+}
+
+/* The account book's paper: here too the shop writes down how it counts */
+.sheet {
+  width: 100%;
+  border-collapse: separate; /* or the paper has no margin */
+  border-spacing: 0;
+  padding: 0.5rem 1.5rem 1.25rem;
+  background: linear-gradient(180deg, #fdf3dd, #f3e0b8);
+  color: #3b0c18;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.sheet th,
+.sheet td {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #a97a35;
+  font-size: 1.0625rem;
+}
+
+.sheet th {
+  padding-right: 1rem;
+  text-align: left;
+  font-weight: 500;
+}
+
+.sheet td {
+  text-align: right;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sheet tr:last-child > * {
+  border-bottom: 4px double #a97a35;
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+}
+
+.sheetNote {
+  padding: 1.125rem 1.5rem;
+  background: linear-gradient(180deg, #fdf3dd, #f3e0b8);
+  color: #3b0c18;
+  font-size: 1.125rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.actions > a {
+  flex: 1 0 auto;
+}
+
+.copied {
+  order: 1;
+  flex: 1 1 100%;
+  color: var(--gold-light);
+  overflow-wrap: anywhere;
+}
+
+.copied:empty {
+  display: none;
+}
+
+.facts {
+  margin-top: 1.75rem;
+  border-top: 1px solid #e6b45059;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid #e6b4501f;
+}
+
+.facts dt {
+  color: var(--rose);
+}
+
+.description {
+  max-width: 38rem;
+  margin-top: 1.5rem;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
 @media (min-width: 860px) {
+  .detail {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+  }
   .grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 2.5rem 1.5rem;
@@ -225,6 +468,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .strip {
+    scroll-behavior: auto;
+  }
   .frame img {
     transition: none;
   }
