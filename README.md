@@ -8,6 +8,12 @@ Start PostgreSQL (needs Docker). The schema in `db/schema.sql` is created on the
 docker compose up -d --wait
 ```
 
+A database made before 31/12/2026 needs the product tables brought up to date once:
+
+```bash
+docker compose exec -T db psql -U honghang -v ON_ERROR_STOP=1 honghang < db/migrations/2026-12-31-products.sql
+```
+
 Create `.env.local`:
 
 ```
@@ -25,6 +31,10 @@ cores app set honghang --name "Vàng Bạc Hồng Hằng"
 cores key issue honghang --name web --parts accounts
 ```
 
+Photographs of products are kept in `uploads/` on a development machine. On Vercel create a Blob store and set
+`BLOB_READ_WRITE_TOKEN`; without it uploading fails with a clear error. Links sent around carry the address of the production
+domain; set `NEXT_PUBLIC_APP_URL` (`https://…`) to use another one.
+
 The client id has to allow `http://localhost:3000` as a JavaScript origin. Prices and the admin page work without all this.
 
 Make an admin for `/admin`, or change the password (it asks for it):
@@ -32,6 +42,9 @@ Make an admin for `/admin`, or change the password (it asks for it):
 ```bash
 npm run admin:password -- <username>
 ```
+
+Tests: `npm test` for the rules, and with the dev server running `npm run test:api` for the admin API and what visitors are
+sent. The second writes to the local database and removes what it made.
 
 Optional, 7 days of mock prices (overwrites the prices of those days):
 

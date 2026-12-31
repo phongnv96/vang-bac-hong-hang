@@ -8,11 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test \"src/**/*.test.mjs\"",
+    "test:api": "node --env-file=.env.local --test tests/*.test.mjs",
     "admin:password": "node --env-file=.env.local scripts/set-admin-password.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-slot": "^1.2.4",
+    "@vercel/blob": "^3.0.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",

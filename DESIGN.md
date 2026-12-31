@@ -148,7 +148,7 @@ components:
 
 Opening a jeweller's case: dark wine velvet taken from the logo, and gold as the thing that catches the light. This is a gold shop recognisable at a glance, played straight and at full craft. Headings are written in the hand of the shop's name and lifted by enamel and gold; an italic of the same slant carries what has to be read. Sections are generous. Where a surface is needed it is an object of the trade: a lacquered price board, an account book, a jewellery tag, never a generic card.
 
-**Scope.** The system covers pages under the `.theme-shop` wrapper: home and `/san-pham`. The home page is its reference; `/san-pham` so far inherits the colors, typefaces and square radii, but its layout and plain headings predate this system. The TV board (`/bang-gia-vang`, which must run in WebView 66), `/admin`, `/tai-khoan` and `/dang-nhap` keep the older red and gold tokens in `app/globals.css` and are not part of it; all but the TV board share the two typefaces.
+**Scope.** The system covers pages under the `.theme-shop` wrapper: home, `/san-pham` and the page of each piece. The home page is its reference. The TV board (`/bang-gia-vang`, which must run in WebView 66), `/admin`, `/tai-khoan` and `/dang-nhap` keep the older red and gold tokens in `app/globals.css` and are not part of it; all but the TV board share the two typefaces.
 
 **Key Characteristics:**
 - Wine velvet ground, blush-white text, polished gold
@@ -176,7 +176,7 @@ Near-black wine reds with one warm metal; every neutral is tinted toward the vel
 - **Blush White** (`foreground`): text on velvet. **Dusty Rose** (`muted-foreground`): notes and secondary text.
 - **Ivory Enamel** (`enamel`): the letters of the shop's name and of section titles on velvet, with a golden edge. **Wine Enamel** (`enamel-wine`): the same letters on the gold field and on paper.
 - **Lacquer** (`lacquer`): the ground of the price board, at 70% under a wine glow from its top edge.
-- **Ivory Paper** (`paper-light` to `paper`): the pages of the account book and the jewellery tag, nowhere else.
+- **Ivory Paper** (`paper-light` to `paper`): the pages of the account book, the jewellery tag, and the price sheet of a piece, nowhere else.
 - **Gain Green** (`gain`): a profit figure on paper, always with its plus sign.
 
 ### Named Rules
@@ -195,7 +195,7 @@ Both in the Latin and Vietnamese subsets.
 
 ### Hierarchy
 - **Headline** (400, 1.22): section titles, always through `SectionTitle`, balanced wrapping. Its initial is 1.3 times as large.
-- **Title** (400, 1.25): names of services. **Piece** (400, 1.3): names under photographs.
+- **Title** (400, 1.25): names of services and of a season. **Piece** (400, 1.3): names of kinds under the illustrations of the home page. Names of real pieces are in the text face, 700.
 - **Banner text** (400, 1.3): the one sentence under the name.
 - **Phone** (700, 1.15): the phone number that closes the page.
 - **Price** (600) and **Price name** (600, 1.2): figures and names of the price board.
@@ -262,8 +262,20 @@ Links in the text face (0.875rem, 500) in Blush White at 80%, gold on hover. Bel
 ### Framed photograph
 A square-cornered photograph linking to the products. Below it, on one line: a 2.5rem icon, the name, and a gold hairline that runs to the edge. On hover the picture scales to 1.035 over 1200ms, the hairline turns full gold and the icon repeats its gesture. Photographs open once by clip-path as they scroll in, where the browser supports view timelines.
 
+### Product card
+One card for every list: photograph (4:5, featured 3:2), a stock label at its lower left, "Mới về" in gold at its upper right, then name, material and weight, price. The name is in the text face, bold: names of pieces are looked up. Sold out, the photograph is dimmed and the card goes last. In the shop window (no filter) featured pieces take two of three columns and change sides; once filtered, all cards are equal, four in a row. Two in a row on a phone.
+
+### Filters
+Words on hairline rules, one line per question, scrolling sideways on a phone. The chosen word is gold, bold and underlined. They are links, never drop-downs.
+
+### Season banner
+The collection of the season: photograph 7fr, name in the script and one sentence on Velvet 5fr. The whole banner is one link.
+
 ### Account book
 The ledger section is one open book, centred, at most 78rem wide: two equal pages of ivory paper that sink into the spine, gilt page edges below, a soft shadow on the velvet. Invitation left, sample entry right, both centred in height. On paper, text is Velvet Stage wine, rules are Gold Rule, a gain is deep green (#17603a) and the result closes with a double line. It opens flat as it scrolls in. Below 860px the pages lie one above the other.
+
+### Price sheet
+On the page of a piece, beside the photograph: a slip of the account book's paper that counts as the counter does. Today's price of one chỉ, the gold, the labour, and the sum closed with a double line. A fixed price has only the sum. Without a price the paper says why, and to ask on Zalo.
 
 ### Jewellery tag
 In the closing contact section, right half, from 860px up: a paper tag with cut corners and a gold edge, 20rem wide, on a gold thread through an eyelet. It carries the name, the Zalo QR code (`zalo-qr.tsx`, dark wine on paper, always scannable) and one line. It swings out as it scrolls in and rests at -3 degrees. On small screens it is left out, the Zalo button does the same.
@@ -282,7 +294,7 @@ A lacquered board seen through the ring, at most 58rem wide, in a gilt frame who
 A pinned scene, 340svh long, on the home page only.
 - **Ground:** wine silk, a shader with clear satin folds that drift; the light follows the pointer, and the cloth is darker behind the name and the text. It fades into the flat velvet gradient, which is also what shows without WebGL.
 - **Rings:** a plain polished gold band linked with a slim ring set with stones. The shop's name is engraved inside the plain one, three times around. They rest above the name, sized to the free space between header and name.
-- **Column:** the name as a pendant (`name-necklace.ts`), one sentence, the gold Zalo button and a quiet link to today's prices. The page keeps the place for the name and shows it as plain text without WebGL.
+- **Column:** the name as a pendant (`name-necklace.ts`), one sentence, the gold Zalo button and a quiet link to today's prices. The page keeps the place for the name and shows it as plain text without WebGL, under a still picture of the rings (`public/home/nhan-doi.webp`) that is fetched only then.
 - **Pendant:** "Hồng Hằng" in drawn script, ivory with a gold rim, never the gold of the rings. Small stones in gold collets run along its broad strokes (`name-stones.ts`); the hairlines stay plain, so the name still reads at once. Its outlines come from Great Vibes. The chain is hooked to its first and last stroke and never crosses it.
 - **Chain:** one thin gold chain climbs from both ends of the name to the upper corners. It fills the sides with a single line; do not add objects there.
 - **Entrance:** once, the necklace is let down and the rings swing in from the right.

@@ -72,8 +72,7 @@ export function buildDailyChartSeries(params: {
   const { snapshots, goldPriceDays, chartDays, rowIndex, field } = params;
   const lookback = params.lookbackDays ?? 120;
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = new Date(`${getCalendarDateString()}T00:00:00`);
   const windowStart = new Date(today);
   windowStart.setDate(today.getDate() - (chartDays - 1));
 

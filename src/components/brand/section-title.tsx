@@ -19,12 +19,20 @@ function Stone() {
 
 /**
  * Heading of a section: enamel letters after a golden initial, over a stroke of the same pen that loops around a stone.
- * `onGold` turns the enamel dark.
+ * `onGold` turns the enamel dark; `as="h1"` for the title of a whole page.
  */
-export function SectionTitle({ children, onGold = false }: { children: ReactNode; onGold?: boolean }) {
+export function SectionTitle({
+  children,
+  onGold = false,
+  as: Heading = "h2",
+}: {
+  children: ReactNode;
+  onGold?: boolean;
+  as?: "h1" | "h2";
+}) {
   return (
     <div className={cn(styles.heading, onGold && styles.onGold)}>
-      <h2 className={cn("heading", styles.title)}>{children}</h2>
+      <Heading className={cn("heading", styles.title)}>{children}</Heading>
       <svg viewBox="0 0 320 36" className={styles.flourish} aria-hidden>
         <Nib>
           <path

@@ -23,6 +23,8 @@
 }
 
 .inputPrice {
+  /* The whole price has to be in sight: at the size of the TV board its last digit was cut off */
+  font-size: min(var(--fs-price), max(3.4vw, 0.875rem));
   background: rgba(0,0,0,0.5);
   border: 1px solid rgba(201,168,76,0.15);
   font-weight: 700;
@@ -34,7 +36,7 @@
   .inputPrice { padding: 8px 12px; }
 }
 @media (max-width: 640px) {
-  .inputPrice { padding: 4px 6px; }
+  .inputPrice { padding: 4px 1px; }
 }
 .inputPrice:focus {
   box-shadow: 0 0 0 2px var(--gold);
