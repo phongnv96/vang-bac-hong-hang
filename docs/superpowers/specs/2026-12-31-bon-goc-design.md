@@ -82,7 +82,7 @@ Bản phác cho thấy ý, không phải số đo. Giá và món trong đó là 
 ## Bốn ô lối vào
 
 ```
-Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → món nổi bật → tiệm → sổ tích lũy → liên hệ
+Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → giá một món → tiệm → sổ tích lũy → liên hệ
 
                           Bạn hỏi, tiệm trả lời
  [hai nhẫn trơn]         [kiềng]               [dây chuyền nữ]        [lắc chuông]
@@ -107,9 +107,9 @@ Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → món
 - Trên `/san-pham`, bốn ô này thay sáu ô "Bạn đang tìm gì?", hiện cả khi tiệm chưa đăng món nào.
 - Bộ lọc ở `/san-pham` thêm nhóm **Dịp**, để "Quà tặng" không mất lối vào *(đề xuất)*. Nhóm này gồm Quà tặng và các bộ đang trong
   mùa, có món. Bộ hết mùa hoặc không đặt ngày vẫn chỉ mở bằng link như hiện nay. Đồ cưới không nằm ở đây vì đã có góc riêng.
-- Phần "Trang sức cho ngày thường và ngày cưới" thay bằng **"Đang bày trong tủ"** (bạn yêu cầu thiết kế lại): ảnh các món nổi bật cỡ
-  vừa phải, đứng trên một thanh kệ vàng; điện thoại thì vuốt ngang. Đã thử một ảnh lớn tràn mép, bạn thấy quá to. Hiện khi có từ
-  hai món nổi bật còn hàng, tối đa bốn. Bốn ảnh mượn ở đó bỏ đi.
+- Phần "Trang sức cho ngày thường và ngày cưới" thay bằng **"Giá một món gồm những gì?"** (bạn yêu cầu, sau khi thử ảnh lớn và kệ
+  trưng bày): một món nổi bật ở giữa, tiền vàng bên trái, tiền công bên phải, tổng ở dưới. Lấy món nổi bật mới nhất còn hàng, tính
+  theo cân nặng và hôm nay đã có giá; không có món như vậy thì phần này ẩn. Bốn ảnh mượn ở đó bỏ đi.
 
 ## Bốn góc
 

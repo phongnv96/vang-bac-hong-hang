@@ -6,8 +6,8 @@ import { SectionTitle } from "@/components/brand/section-title";
 import { MAP_URL, SHOP_ADDRESS, SHOP_PHONE, ZALO_URL } from "@/configs/contact";
 import { CornerDoors } from "@/features/products/components/corner-doors";
 import { SeasonBanner } from "@/features/products/components/season-banner";
-import { DisplayCase } from "./display-case";
 import { boardKey } from "@/lib/prices";
+import { PriceParts } from "./price-parts";
 import { loadShowcase } from "./showcase";
 import { ZaloQr } from "./zalo-qr";
 import { HomePrices } from "./home-prices";
@@ -21,7 +21,7 @@ const SERVICES: { name: string; icon: BrandIconName; text: string }[] = [
 ];
 
 export async function HomePage() {
-  const { board, doors, season, featured } = await loadShowcase();
+  const { board, doors, season, apart } = await loadShowcase();
   return (
     <div className={styles.home}>
       <RingStage behind={<HomePrices pricedBy={boardKey(board)} />}>
@@ -70,7 +70,7 @@ export async function HomePage() {
         </section>
       )}
 
-      {featured.length > 1 && <DisplayCase pieces={featured} />}
+      {apart && <PriceParts {...apart} />}
 
       <section id="cua-hang" className={styles.shop}>
         <figure className={`${styles.shopPhoto} ${styles.opens}`}>

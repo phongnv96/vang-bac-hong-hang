@@ -220,7 +220,7 @@ The wordmark is the script, never in capitals, beside the logo.
 
 Full-width sections share one side gutter (`gutter`) with the header and footer, and one vertical measure (`section`). Text starts at the left gutter. Three things hang on the middle axis instead: the banner, the price board and the account book. The layout has one breakpoint, 860px. The header grows at 768px and shows its links from 1024px.
 
-Above it: heading and lead sit side by side (1.4fr / 1fr), the display case sets its words beside the rail (1fr / 2.4fr), the gold field splits photograph and text 5fr / 7fr, the account book has two equal pages, and the closing section sets contact and jewellery tag 1.25fr / 1fr. Below 860px, everything is one column, the tag is left out and paired actions share the row or stack.
+Above it: heading and lead sit side by side (1.4fr / 1fr), the gold field splits photograph and text 5fr / 7fr, the account book has two equal pages, and the closing section sets contact and jewellery tag 1.25fr / 1fr. Below 860px, everything is one column, the tag is left out and paired actions share the row or stack.
 
 The header is sticky (5rem, 4rem on small screens) and lies over the first section's velvet.
 
@@ -269,8 +269,8 @@ Links in the text face (0.875rem, 500) in Blush White at 80%, gold on hover. Bel
 ### Corner page
 The question and answer of the door again under the title, the piece at the right. Then filters, then groups: wedding pieces by kind, jewellery by who wears it. A group is as wide as it has pieces, so that small ones share a row. The savings corner has a sheet of the account book's paper instead: 1, 2, 5 and 10 chỉ, what they cost and what the shop pays today.
 
-### Display case (signature)
-"Đang bày trong tủ", on the home page once two pieces in stock are marked as featured, at most four (`src/features/home/display-case.tsx`). Title, one sentence and the way to all pieces at the left; at the right the photographs stand on one gilt rail that runs on past the edge of the screen. They are of a modest size, at most 15rem wide, because jewellery is small: a full-height photograph was tried and was too much. Two heights by turns, an engraved gold line inside each, a glow of wine cloth behind. Below the rail name, weight and price, without the labour. They are set up on the rail once as they scroll in; on hover one is lifted a little. On a phone they are swiped, the next always in sight.
+### Price taken apart (signature)
+"Giá một món gồm những gì?" on the home page (`src/features/home/price-parts.tsx`): one featured piece of a modest size in the middle (18rem, 4:5, an engraved gold line inside), its price taken apart around it. A line runs out of the photograph to the left to the gold, one to the right to the labour, large figures in ivory with the reckoning small below; the sum stands under the piece, larger and in gold. It shows how the shop counts, not one more row of pieces: that is what the doors above are for. The piece is the newest featured one in stock whose gold has a price today; without one the section is left out. On a phone the parts are written one below the other and the sum under a gold line. The lines are drawn out once.
 
 ### Product card
 One card for every list: photograph (4:5, featured 3:2), a stock label at its lower left, "Mới về" in gold at its upper right, then name, material, for children the sizes in stock, the weight on a line of its own and larger, and the price. The name is in the text face, bold: names of pieces are looked up. Sold out, the photograph is dimmed and the card goes last. In the shop window (no filter) featured pieces take two of three columns and change sides; once filtered, all cards are equal, four in a row. Two in a row on a phone.

@@ -235,7 +235,7 @@ export function ProductForm({ start, collections, sell, call, onSaved, onClose }
       </div>
       <label className={styles.check}>
         <input type="checkbox" checked={draft.featured} onChange={(e) => set({ featured: e.target.checked })} />
-        Món nổi bật, được ô ảnh lớn
+        Món nổi bật: được ô ảnh lớn, và có thể lên trang chủ
       </label>
 
       <div className={styles.formFoot}>

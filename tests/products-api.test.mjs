@@ -230,20 +230,21 @@ test("a collection in season leads the list, and its address shows only its piec
   assert.ok(outside);
 });
 
-test("the home page always has its four doors, and a display case once two pieces are featured", async () => {
+test("the home page always has its four doors, and takes the price of a featured piece apart", async () => {
   const home = async () => (await fetch(BASE)).text();
   const ids = [];
-  for (const n of [1, 2, 3, 4]) ids.push(await create({ name: `${MARK} nổi bật ${n}`, featured: true }));
+  ids.push(await create({ name: `${MARK} nổi bật`, featured: true }));
   const full = await home();
-  for (const n of [1, 2, 3, 4]) assert.match(full, new RegExp(`>${MARK} nổi bật ${n}<`));
+  // The newest featured piece, but only on a day with a price for its gold
+  const { prices } = await (await fetch(`${BASE}/api/prices`)).json();
+  const priced = prices.some(({ name, sell }) => name === "Nữ Trang" && sell);
+  assert.equal(full.includes(`${MARK} nổi bật`), priced);
+  assert.ok(priced || !full.includes("Tiền công"));
 
-  // Pieces that were there before these tests may be featured too
   for (const id of ids) await api("PATCH", `/products/${id}`, { hidden: true });
-  const others = (await api("GET", "/products")).body.products.filter((p) => p.featured && !p.hidden && p.sizes.some((s) => s.quantity)).length;
   const html = await home();
-  assert.doesNotMatch(html, new RegExp(`>${MARK} nổi bật`));
+  assert.ok(!html.includes(`${MARK} nổi bật`));
   for (const page of [full, html]) for (const door of ["tich-tru", "do-cuoi", "trang-suc-vang", "trang-suc-bac"]) assert.ok(page.includes(`href="/${door}"`), door);
-  assert.equal(html.includes("Đang bày trong tủ"), others > 1);
 });
 
 test("a sale made while the form was open is not undone by saving it", async () => {
