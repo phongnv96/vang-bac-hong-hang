@@ -107,8 +107,9 @@ Trang chủ:  nhẫn → bảng giá → [BỐN Ô] → bộ đang mùa → món
 - Trên `/san-pham`, bốn ô này thay sáu ô "Bạn đang tìm gì?", hiện cả khi tiệm chưa đăng món nào.
 - Bộ lọc ở `/san-pham` thêm nhóm **Dịp**, để "Quà tặng" không mất lối vào *(đề xuất)*. Nhóm này gồm Quà tặng và các bộ đang trong
   mùa, có món. Bộ hết mùa hoặc không đặt ngày vẫn chỉ mở bằng link như hiện nay. Đồ cưới không nằm ở đây vì đã có góc riêng.
-- Bốn ảnh mượn ở phần "Trang sức cho ngày thường và ngày cưới" bỏ đi vì trùng việc với bốn ô. Phần đó chỉ hiện khi có đủ bốn món nổi bật còn hàng
-  *(đề xuất)*.
+- Phần "Trang sức cho ngày thường và ngày cưới" thay bằng tủ kính **"Đang bày trong tủ"** (bạn yêu cầu thiết kế lại): một ảnh lớn
+  tràn mép và danh sách món nổi bật bên cạnh, chỉ vào món nào thì ảnh lớn đổi sang món đó; điện thoại thì vuốt ảnh. Hiện khi có từ
+  hai món nổi bật còn hàng, tối đa bốn. Bốn ảnh mượn ở đó bỏ đi.
 
 ## Bốn góc
 

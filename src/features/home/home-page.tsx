@@ -5,17 +5,14 @@ import { BrandIcon, type BrandIconName } from "@/components/brand/brand-icon";
 import { SectionTitle } from "@/components/brand/section-title";
 import { MAP_URL, SHOP_ADDRESS, SHOP_PHONE, ZALO_URL } from "@/configs/contact";
 import { CornerDoors } from "@/features/products/components/corner-doors";
-import { PriceText } from "@/features/products/components/price-text";
 import { SeasonBanner } from "@/features/products/components/season-banner";
-import { formatCode } from "@/lib/product-pricing";
+import { formatCode, weightText } from "@/lib/product-pricing";
+import { DisplayCase } from "./display-case";
 import { loadShowcase } from "./showcase";
 import { ZaloQr } from "./zalo-qr";
 import { HomePrices } from "./home-prices";
 import { RingStage } from "./ring-stage";
 import styles from "./home.module.css";
-
-/** Of the wall of four, as each stands in it. */
-const WALL = ["(min-width: 860px) 64vw, 100vw", "(min-width: 860px) 32vw, 100vw", "(min-width: 860px) 32vw, 100vw", "(min-width: 860px) 56vw, 100vw"];
 
 const SERVICES: { name: string; icon: BrandIconName; text: string }[] = [
   { name: "Thợ chế tác tại tiệm", icon: "craft", text: "Nhận làm mới, sửa và đặt trang sức theo mẫu." },
@@ -73,29 +70,16 @@ export async function HomePage() {
         </section>
       )}
 
-      {featured.length > 0 && (
-        <section className={`${styles.section} ${styles.pieces}`}>
-          <div className={styles.piecesHead}>
-            <SectionTitle>Trang sức cho ngày thường và ngày cưới</SectionTitle>
-            <p className={styles.lead}>
-              Xem mẫu trước, ưng món nào thì nhắn Zalo hỏi giá và cỡ, rồi ghé tiệm thử.
-            </p>
-          </div>
-          <div className={styles.wall}>
-            {featured.map((product, i) => (
-              <Link key={product.id} href={`/san-pham/${formatCode(product.code)}`} className={styles.piece}>
-                <span className={`${styles.pieceFrame} ${styles.opens}`}>
-                  <Image src={product.images[0]} alt="" fill sizes={WALL[i]} />
-                </span>
-                <span className={styles.productName}>{product.name}</span>
-                <PriceText from={product.from} />
-              </Link>
-            ))}
-          </div>
-          <Link href="/san-pham" className={styles.allPieces}>
-            Xem tất cả trang sức
-          </Link>
-        </section>
+      {featured.length > 1 && (
+        <DisplayCase
+          pieces={featured.map((product) => ({
+            href: `/san-pham/${formatCode(product.code)}`,
+            name: product.name,
+            image: product.images[0],
+            weight: weightText(product),
+            from: product.from,
+          }))}
+        />
       )}
 
       <section id="cua-hang" className={styles.shop}>
