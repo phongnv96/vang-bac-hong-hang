@@ -1,11 +1,10 @@
 import { formatVND } from "@/lib/utils";
 import type { PublicProduct, PublicSize } from "@/types/products";
 import styles from "../products.module.css";
-import { formatWeight, materialName } from "./product-card";
 
-/** The price as the counter would write it down: gold and labour apart. */
+/** The price of a piece as a whole. What of it is labour stays with the shop. */
 export function PriceSheet({ product, size }: { product: PublicProduct; size: PublicSize }) {
-  const { price, weight } = size;
+  const { price } = size;
   if (price.kind === "ask") {
     return (
       <p className={styles.sheetNote}>
@@ -14,30 +13,12 @@ export function PriceSheet({ product, size }: { product: PublicProduct; size: Pu
     );
   }
   return (
-    <table className={styles.sheet}>
-      <caption className="sr-only">Cách tính giá</caption>
-      <tbody>
-        {price.kind === "weight" && (
-          <>
-            <tr>
-              <th scope="row">{materialName(product)}, giá bán hôm nay 1 chỉ</th>
-              <td>{formatVND(price.perChi)}</td>
-            </tr>
-            <tr>
-              <th scope="row">Tiền vàng, {formatWeight(weight!)}</th>
-              <td>{formatVND(price.gold)}</td>
-            </tr>
-            <tr>
-              <th scope="row">Tiền công</th>
-              <td>{formatVND(price.labour)}</td>
-            </tr>
-          </>
-        )}
-        <tr>
-          <th scope="row">{price.kind === "weight" ? "Khoảng" : "Giá"}</th>
-          <td>{formatVND(price.total)} đ</td>
-        </tr>
-      </tbody>
-    </table>
+    <div className={styles.sheet}>
+      <p className={styles.sum}>
+        <span>{price.kind === "weight" ? "Khoảng" : "Giá"}</span>
+        <strong>{`${formatVND(price.total)}\u00a0đ`}</strong>
+      </p>
+      {price.kind === "weight" && <p>Giá trọn món, tính theo giá vàng tiệm đăng hôm nay. Có thể đổi trong ngày, gọi tiệm để chốt giá.</p>}
+    </div>
   );
 }

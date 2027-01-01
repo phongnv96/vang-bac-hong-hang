@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BrandIcon } from "@/components/brand/brand-icon";
 import { MAP_URL, SHOP_PHONE } from "@/configs/contact";
-import { formatCode } from "@/lib/product-pricing";
+import { formatCode, formatWeight } from "@/lib/product-pricing";
 import type { PublicProduct, PublicSize } from "@/types/products";
 import styles from "../products.module.css";
 import { AskZalo } from "./ask-zalo";
@@ -41,6 +41,7 @@ export function ProductOffer({ product }: { product: PublicProduct }) {
         <p className={styles.availability}>
           {size.inStock ? "Còn hàng tại tiệm." : "Hết hàng, tiệm có thợ nhận làm món tương tự."}
         </p>
+        {size.weight !== null && <p className={styles.weight}>{formatWeight(size.weight)}</p>}
         <PriceSheet product={product} size={size} />
       </div>
       <div className={styles.actions}>

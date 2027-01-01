@@ -1,18 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatCode, lowest, parseCode, parseMoney, parseWeight, priceOf, sellPrices } from "./product-pricing.ts";
+import { formatCode, formatWeight, lowest, parseCode, parseMoney, parseWeight, priceOf, sellPrices, weightText } from "./product-pricing.ts";
 
 const gold = { pricing: "weight", material: "nu-trang" };
 const sell = new Map([["nu-trang", 17300000]]);
 const size = (weight, labour) => ({ weight, labour, price: null });
 
-test("weight times today's price plus labour, and the parts add up", () => {
-  assert.deepEqual(priceOf(gold, size(1.5, 300000), sell), {
-    kind: "weight", perChi: 17300000, gold: 25950000, labour: 300000, total: 26250000,
-  });
+test("weight times today's price plus labour, and only their sum", () => {
+  assert.deepEqual(priceOf(gold, size(1.5, 300000), sell), { kind: "weight", total: 26250000 });
   const odd = priceOf(gold, size(0.777, 0), sell);
-  assert.equal(odd.gold, 13442000); // 13.442.100, to the thousand
-  assert.equal(odd.gold + odd.labour, odd.total);
+  assert.equal(odd.total, 13442000); // 13.442.100, to the thousand
 });
 
 test("anything missing means ask", () => {
@@ -51,7 +48,7 @@ test("the gold is what a hand calculation gives, however the fraction is stored"
   for (const perChi of [17300000, 17400000, 7690000, 13390000, 16855000])
     for (let w = 1; w <= 20000; w++) {
       const exact = Number((BigInt(perChi) * BigInt(w) + 500000n) / 1000000n) * 1000;
-      const { gold: got } = priceOf(gold, size(w / 1000, 0), new Map([["nu-trang", perChi]]));
+      const { total: got } = priceOf(gold, size(w / 1000, 0), new Map([["nu-trang", perChi]]));
       if (got !== exact) assert.fail(`${w / 1000} chỉ × ${perChi}: ${got}, by hand ${exact}`);
     }
 });
@@ -76,4 +73,15 @@ test("the board's selling prices by material, only those that are prices", () =>
     { name: "Vàng lạ", buy: "", sell: "1.000.000" },
   ];
   assert.deepEqual([...sellPrices(board)], [["nhan-tron", 17400000]]);
+});
+
+test("the weight of a piece is that of its sizes in stock", () => {
+  const of = (...sizes) => weightText({ inStock: sizes.some(([, inStock]) => inStock), sizes: sizes.map(([weight, inStock]) => ({ weight, inStock })) });
+  assert.equal(formatWeight(1.5), "1,5 chỉ");
+  assert.equal(of([1.5, true]), "1,5 chỉ");
+  assert.equal(of([2, true], [1, true], [9, false]), "1 đến 2 chỉ");
+  assert.equal(of([2, true], [2, true]), "2 chỉ");
+  assert.equal(of([1, false], [2, false]), "1 đến 2 chỉ");
+  assert.equal(of([null, true]), null);
+  assert.equal(of([null, true], [2, false]), null);
 });

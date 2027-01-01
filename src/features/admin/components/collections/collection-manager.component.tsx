@@ -157,7 +157,11 @@ function CollectionForm({ start, products, call, onDone, onClose }: CollectionFo
         <input id="gioi-thieu" type="text" maxLength={200} value={draft.intro} onChange={(e) => set({ intro: e.target.value })} />
       </div>
       {draft.builtin ? (
-        <p>Bộ này có quanh năm trong mục &ldquo;Bạn đang tìm gì?&rdquo; của trang sản phẩm.</p>
+        <p>
+          {start?.slug === "do-cuoi"
+            ? "Bộ này có góc riêng quanh năm, mở từ trang chủ và trang sản phẩm. Hình của góc là cố định."
+            : "Khách thấy bộ này quanh năm ở mục Dịp, trong phần lọc của trang sản phẩm."}
+        </p>
       ) : (
         <div className={own.days}>
           {day("tu-ngay", "Từ ngày", "startsOn")}
@@ -165,10 +169,12 @@ function CollectionForm({ start, products, call, onDone, onClose }: CollectionFo
           <p>Trong khoảng này bộ tự hiện ở trang chủ và đầu trang sản phẩm. Để trống cả hai thì chỉ xem được qua link, lấy ở nút Xem.</p>
         </div>
       )}
-      <fieldset className={styles.field}>
-        <legend>Ảnh bìa, nếu không có thì lấy ảnh món mới nhất</legend>
-        <PhotoPicker photos={cover} onChange={setCover} call={call} max={1} />
-      </fieldset>
+      {start?.slug !== "do-cuoi" && (
+        <fieldset className={styles.field}>
+          <legend>Ảnh bìa, nếu không có thì lấy ảnh món mới nhất</legend>
+          <PhotoPicker photos={cover} onChange={setCover} call={call} max={1} />
+        </fieldset>
+      )}
       <fieldset className={styles.field}>
         <legend>Các món trong bộ ({draft.productIds.length})</legend>
         {!products.length && <p>Chưa có món nào để chọn.</p>}

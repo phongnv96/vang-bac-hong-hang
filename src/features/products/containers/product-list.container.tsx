@@ -1,45 +1,56 @@
-import Link from "next/link";
 import { SectionTitle } from "@/components/brand/section-title";
-import { ZALO_URL } from "@/configs/contact";
-import { applyFilters, filterHref, isFiltered, PAGE, readFilters, type Filters } from "@/lib/product-filters";
+import type { Door } from "@/lib/corners";
+import { applyFilters, isFiltered, type Filters } from "@/lib/product-filters";
 import type { Collection, PublicProduct } from "@/types/products";
-import { EntryTiles } from "../components/entry-tiles";
+import { AskZalo } from "../components/ask-zalo";
+import { CornerDoors } from "../components/corner-doors";
 import { ProductCard } from "../components/product-card";
 import { ProductFilters } from "../components/product-filters";
+import { Results } from "../components/results";
 import { SeasonBanner } from "../components/season-banner";
+import corner from "../corners.module.css";
 import styles from "../products.module.css";
-
-const NO_FILTERS = readFilters({});
-
-function AskOnZalo({ children }: { children: string }) {
-  return (
-    <a href={ZALO_URL} target="_blank" rel="noopener noreferrer" className={styles.primary}>
-      {children}
-    </a>
-  );
-}
 
 interface ProductListProps {
   products: PublicProduct[]; // newest first
   collections: Collection[];
   season: Collection[]; // those of `collections` to put forward today
   filters: Filters;
+  doors: Door[];
 }
 
-export function ProductListContainer({ products, collections, season, filters }: ProductListProps) {
+export function ProductListContainer({ products, collections, season, filters, doors }: ProductListProps) {
+  const entrances = (
+    <div className={corner.bleed}>
+      <CornerDoors doors={doors} />
+    </div>
+  );
   if (!products.length) {
     return (
       <div className={styles.page}>
         <SectionTitle as="h1">Trang sức tại tiệm</SectionTitle>
         <p className={styles.lead}>Tiệm đang đưa trang sức lên đây. Nhắn Zalo để xem mẫu.</p>
-        <AskOnZalo>Nhắn Zalo xem mẫu</AskOnZalo>
+        <div className={styles.none}>
+          <AskZalo question="Tôi muốn xem mẫu trang sức" path="/san-pham">
+            Nhắn Zalo xem mẫu
+          </AskZalo>
+        </div>
+        {entrances}
       </div>
     );
   }
 
   const filtered = isFiltered(filters);
   const collection = collections.find(({ slug }) => slug === filters.collection);
-  const { items, unpriced } = applyFilters(products, filters, collection?.id);
+  const found = applyFilters(products, filters, collection?.id);
+  // Wedding pieces have a corner of their own; a collection out of season only shows while its link is open
+  const occasions = collections.filter(
+    ({ slug, id, builtin }) =>
+      slug === filters.collection ||
+      (slug !== "do-cuoi" &&
+        (builtin || season.some((other) => other.id === id)) &&
+        products.some(({ collectionIds }) => collectionIds.includes(id)))
+  );
   const fresh = products.filter((product) => product.isNew && product.inStock).slice(0, 12);
 
   return (
@@ -62,7 +73,7 @@ export function ProductListContainer({ products, collections, season, filters }:
               ))}
             </div>
           )}
-          <EntryTiles products={products} collections={collections} />
+          {entrances}
         </>
       )}
 
@@ -81,34 +92,15 @@ export function ProductListContainer({ products, collections, season, filters }:
 
       <section aria-labelledby="tat-ca">
         <h2 id="tat-ca" className={styles.subtitle}>
-          {filtered ? `${items.length} món` : "Tất cả món"}
+          {filtered ? `${found.items.length} món` : "Tất cả món"}
         </h2>
-        <ProductFilters filters={filters} products={products} collection={collection} />
-
-        {items.length > 0 && (
-          <div className={filtered ? styles.grid : styles.window}>
-            {items.slice(0, filters.shown).map((product) => (
-              <ProductCard key={product.id} product={product} large={!filtered && product.featured && product.inStock} />
-            ))}
-          </div>
-        )}
-        {unpriced > 0 && (
-          <p className={styles.note}>Có {unpriced} món chưa có giá để so nên không hiện ở đây: tiệm báo giá riêng, hoặc hôm nay chưa đăng giá vàng.</p>
-        )}
-        {!items.length && (
-          <div className={styles.none}>
-            <p>Chưa có món nào như vậy. Tiệm có thợ làm theo mẫu, bạn nhắn Zalo hỏi thử nhé.</p>
-            <AskOnZalo>Nhắn Zalo hỏi tiệm</AskOnZalo>
-            <Link href={filterHref(NO_FILTERS, {})} className={styles.secondary}>
-              Bỏ lọc
-            </Link>
-          </div>
-        )}
-        {items.length > filters.shown && (
-          <Link href={filterHref(filters, { shown: filters.shown + PAGE })} scroll={false} className={styles.secondary}>
-            Xem thêm {Math.min(PAGE, items.length - filters.shown)} món
-          </Link>
-        )}
+        <ProductFilters
+          filters={filters}
+          products={products}
+          fields={["collection", "kind", "material", "audience", "band"]}
+          collections={occasions}
+        />
+        <Results {...found} filters={filters} path="/san-pham" showcase={!filtered} />
       </section>
     </div>
   );

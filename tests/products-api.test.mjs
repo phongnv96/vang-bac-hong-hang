@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, unlink } from "node:fs/promises";
 import { after, before, test } from "node:test";
+import { priceOf, sellPrices } from "../src/lib/product-pricing.ts";
 import { BASE, db, signIn } from "./session.mjs";
 
 let admin;
@@ -32,7 +33,7 @@ async function api(method, path, body, cookie = admin.cookie) {
   return { status: res.status, body: await res.json().catch(() => null) };
 }
 
-const jpeg = await readFile(new URL("../public/home/nhan-vang.jpg", import.meta.url));
+const jpeg = await readFile(new URL("../public/home/tho-kim-hoan.jpg", import.meta.url));
 
 function upload(bytes, { cookie = admin.cookie, name = "a.jpg" } = {}) {
   const body = new FormData();
@@ -114,6 +115,11 @@ test("a piece reads back as it was posted, and again after an edit", async () =>
   assert.equal((await fetch(BASE + input.images[0])).status, 404, "the photograph taken out is gone");
 });
 
+test("silver with a fixed price keeps its weight", async () => {
+  const id = await create({ material: "bac", pricing: "fixed", sizes: [size({ labour: null, price: 350000 })] });
+  assert.deepEqual((await read(id)).sizes.map((s) => [s.weight, s.price]), [[1.5, 350000]]);
+});
+
 test("a piece that could not be shown properly is refused", async () => {
   const many = await Promise.all(Array.from({ length: 7 }, photo));
   for (const [why, over] of Object.entries({
@@ -158,17 +164,18 @@ test("a piece on show cannot be deleted, a hidden one can", async () => {
   assert.equal((await api("DELETE", "/products/khong-phai-uuid")).status, 404);
 });
 
-test("what visitors are sent holds neither the stock nor hidden pieces", async () => {
-  const shown = await create({ name: `${MARK} đang bày`, sizes: [size({ quantity: 91357 })] });
-  const hidden = await create({ name: `${MARK} đã giấu` });
+test("what visitors are sent holds neither the stock, nor the labour, nor hidden pieces", async () => {
+  const wedding = await db.query("SELECT id FROM collections WHERE slug = 'do-cuoi'");
+  const shown = await create({ name: `${MARK} đang bày`, collectionIds: [wedding.rows[0].id], sizes: [size({ quantity: 91357, labour: 731951 })] });
+  const hidden = await create({ name: `${MARK} đã giấu`, collectionIds: [wedding.rows[0].id] });
   await api("PATCH", `/products/${hidden}`, { hidden: true });
   const code = `HH-${String((await read(shown)).code).padStart(3, "0")}`;
   const hiddenCode = `HH-${String((await read(hidden)).code).padStart(3, "0")}`;
-  for (const path of ["/san-pham", "/san-pham?loai=nhan", `/san-pham/${code}`]) {
+  for (const path of ["/san-pham", "/san-pham?loai=nhan", "/do-cuoi?loai=nhan", "/trang-suc-vang?loai=nhan", `/san-pham/${code}`]) {
     const html = await (await fetch(BASE + path)).text();
     assert.ok(html.includes(`${MARK} đang bày`), path);
     // As a number of its own: any four digits turn up in some photograph's name sooner or later
-    for (const secret of [/(?<![\w-])91357(?![\w-])/, /quantity/, /đã giấu/]) assert.doesNotMatch(html, secret, path);
+    for (const secret of [/(?<![\w-])91357(?![\w-])/, /quantity/, /đã giấu/, /labour/i, /731.?951/]) assert.doesNotMatch(html, secret, path);
   }
   assert.equal((await fetch(`${BASE}/san-pham/${hiddenCode}`)).status, 404);
 });
@@ -224,19 +231,28 @@ test("a collection in season leads the list, and its address shows only its piec
   assert.ok(outside);
 });
 
-test("the home page shows four featured pieces, or keeps its illustrations while there are fewer", async () => {
-  const home = async () => (await fetch(BASE)).text();
-  const ids = [];
-  for (const n of [1, 2, 3, 4]) ids.push(await create({ name: `${MARK} nổi bật ${n}`, featured: true }));
-  const full = await home();
-  for (const n of [1, 2, 3, 4]) assert.match(full, new RegExp(`>${MARK} nổi bật ${n}<`));
+test("the price a visitor reads is the one the owner was shown", async () => {
+  const { prices } = await (await fetch(`${BASE}/api/prices`)).json();
+  const sell = sellPrices(prices);
+  const cases = [
+    { material: "nu-trang", sizes: [size({ weight: 0.777, labour: 0 })] },
+    { material: "vang-10k", sizes: [size({ weight: 2.055, labour: 123000 })] },
+    { material: "nhan-tron", sizes: [size({ weight: 0.0005 * 1000, labour: 1 })] },
+    { material: "bac", pricing: "fixed", sizes: [size({ labour: null, price: 350000 })] },
+    { material: "nu-trang", pricing: "ask", sizes: [size({ labour: null })] },
+  ];
+  for (const over of cases) {
+    const { code } = await read(await create(over));
+    const html = await (await fetch(`${BASE}/san-pham/HH-${String(code).padStart(3, "0")}`)).text();
+    const price = priceOf({ pricing: "weight", ...over }, over.sizes[0], sell);
+    const said = price.kind === "ask" ? "Nhắn Zalo hỏi giá" : `${price.total.toLocaleString("vi-VN")}\u00a0đ`;
+    assert.ok(html.includes(said), `${JSON.stringify(over)}: ${said}`);
+  }
+});
 
-  // Pieces that were there before these tests may be featured too: what is left has to be all or nothing
-  for (const id of ids) await api("PATCH", `/products/${id}`, { hidden: true });
-  const others = (await api("GET", "/products")).body.products.filter((p) => p.featured && !p.hidden && p.sizes.some((s) => s.quantity)).length;
-  const html = await home();
-  assert.doesNotMatch(html, new RegExp(`>${MARK} nổi bật`));
-  assert.equal(html.includes("/san-pham?loai=day-chuyen"), others < 4);
+test("the home page always has its four doors", async () => {
+  const html = await (await fetch(BASE)).text();
+  for (const door of ["tich-tru", "do-cuoi", "trang-suc-vang", "trang-suc-bac"]) assert.ok(html.includes(`href="/${door}"`), door);
 });
 
 test("a sale made while the form was open is not undone by saving it", async () => {

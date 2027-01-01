@@ -1,6 +1,7 @@
 # Trưng bày sản phẩm: khách xem như trang bán hàng, mua tại quầy
 
-Trạng thái: **đã duyệt** ngày 31/12/2026.
+Trạng thái: **đã duyệt** ngày 31/12/2026. Đã đổi sau đó: tiền công không còn hiện cho khách, xem
+[bản thiết kế bốn góc](2026-12-31-bon-goc-design.md).
 
 Chỗ nào ghi *(đề xuất)* là phần người thiết kế tự quyết, chưa được bạn xác nhận riêng.
 

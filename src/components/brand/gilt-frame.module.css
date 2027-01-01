@@ -1,0 +1,46 @@
+.frame {
+  --gilt: #e6b450;
+  --corner: var(--frame-corner, clamp(3.5rem, 7vw, 5.5rem));
+  --rule: linear-gradient(var(--gilt), var(--gilt));
+  /* As the nib writes: broad downwards, thin across */
+  --side: calc(var(--corner) * 0.036);
+  --top: calc(var(--corner) * 0.02);
+  position: relative;
+  border-radius: calc(var(--corner) * 0.5);
+  /* The frame runs from corner to corner; the pen joins it there */
+  background:
+    var(--rule) 50% calc(var(--corner) * 0.0235) / calc(100% - 2 * var(--corner)) var(--top) no-repeat,
+    var(--rule) 50% calc(100% - var(--corner) * 0.0235) / calc(100% - 2 * var(--corner)) var(--top) no-repeat,
+    var(--rule) calc(var(--corner) * 0.0155) 50% / var(--side) calc(100% - 2 * var(--corner)) no-repeat,
+    var(--rule) calc(100% - var(--corner) * 0.0155) 50% / var(--side) calc(100% - 2 * var(--corner)) no-repeat,
+    radial-gradient(70% 90% at 50% 0, #4a0d1ccc, transparent) 50% / calc(100% - 0.5rem) calc(100% - 0.5rem) no-repeat,
+    linear-gradient(#17040ab3, #17040ab3) 50% / calc(100% - 0.5rem) calc(100% - 0.5rem) no-repeat,
+    var(--frame-ground, transparent);
+}
+
+.corner {
+  --nib: 2.2px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--corner);
+  height: var(--corner);
+  fill: none;
+  stroke: var(--gilt);
+  stroke-width: 1;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.corner:nth-of-type(2n) {
+  left: auto;
+  right: 0;
+  scale: -1 1;
+}
+.corner:nth-of-type(n + 3) {
+  top: auto;
+  bottom: 0;
+  scale: 1 -1;
+}
+.corner:nth-of-type(4) {
+  scale: -1 -1;
+}

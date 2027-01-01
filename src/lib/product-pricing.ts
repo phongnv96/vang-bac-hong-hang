@@ -1,6 +1,6 @@
 import { GOLD, MATERIALS } from "../configs/products.ts";
 import type { PriceRow } from "../types/prices";
-import type { Material, Price, Pricing, Size } from "../types/products";
+import type { Material, Price, Pricing, PublicProduct, Size } from "../types/products";
 import { parseVNDToNumber } from "./utils.ts";
 
 const ASK: Price = { kind: "ask" };
@@ -16,7 +16,7 @@ export function sellPrices(board: PriceRow[]): Map<Material, number> {
   return sell;
 }
 
-/** `sell` holds what the shop asks today per chỉ, by material. */
+/** `sell` holds what the shop asks today per chỉ, by material. For visitors the database makes the same sum, see FOR_VISITORS. */
 export function priceOf(
   product: { pricing: Pricing; material: Material },
   size: Pick<Size, "weight" | "labour" | "price">,
@@ -26,10 +26,9 @@ export function priceOf(
   const perChi = sell.get(product.material);
   if (product.pricing !== "weight" || !byWeight(product.material)) return ASK;
   if (!perChi || !size.weight || size.labour === null) return ASK;
-  // Rounded here and not at the end, so that the lines the customer reads add up. The weight goes in as whole
-  // thousandths: 2.05 as a fraction is a little less than 2.05, and would turn a half down.
+  // The weight goes in as whole thousandths: 2.05 as a fraction is a little less than 2.05, and would turn a half down.
   const gold = Math.round((perChi * Math.round(size.weight * 1000)) / 1_000_000) * 1000;
-  return { kind: "weight", perChi, gold, labour: size.labour, total: gold + size.labour };
+  return { kind: "weight", total: gold + size.labour };
 }
 
 /** The price to show for a piece as a whole. `several`: its sizes cost different amounts. */
@@ -49,6 +48,23 @@ export function parseWeight(text: string): number | null {
   const rounded = Math.round(n * 1000) / 1000;
   return rounded > 0 ? rounded : null;
 }
+
+export const formatWeight = (weight: number) => `${String(weight).replace(".", ",")} chỉ`;
+
+/** Lightest to heaviest of the sizes a customer can have: those in stock, or all of a piece that is sold out. */
+export function weights({ sizes, inStock }: Pick<PublicProduct, "sizes" | "inStock">): number[] {
+  return sizes
+    .flatMap((size) => (size.weight !== null && (size.inStock || !inStock) ? size.weight : []))
+    .sort((a, b) => a - b);
+}
+
+export function weightSpan(sorted: number[]): string | null {
+  if (!sorted.length) return null;
+  const [least, most] = [sorted[0], sorted[sorted.length - 1]];
+  return least === most ? formatWeight(least) : `${String(least).replace(".", ",")} đến ${formatWeight(most)}`;
+}
+
+export const weightText = (product: Pick<PublicProduct, "sizes" | "inStock">) => weightSpan(weights(product));
 
 /** Đồng, where points and spaces only group digits. */
 export function parseMoney(text: string): number | null {

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { AUDIENCES, KINDS, MATERIALS, PRICE_BANDS } from "@/configs/products";
+import { AUDIENCES, KINDS, MATERIALS, PRICE_BANDS, WEIGHT_BANDS } from "@/configs/products";
+import { WEIGHT_NAMES } from "@/lib/corners";
 import { filterHref, optionsIn, type Filters } from "@/lib/product-filters";
-import type { Collection, PriceBand, PublicProduct } from "@/types/products";
+import type { Audience, Collection, PriceBand, PublicProduct, WeightBand } from "@/types/products";
 import styles from "../products.module.css";
 
 const BANDS: Record<PriceBand, string> = {
@@ -11,26 +12,41 @@ const BANDS: Record<PriceBand, string> = {
   "tu-15": "Từ 15 triệu",
 };
 
-/** Links, so that every choice has an address to send on and works before any script has loaded. */
-export function ProductFilters(props: { filters: Filters; products: PublicProduct[]; collection?: Collection }) {
-  const { filters, products, collection } = props;
-  const has = optionsIn(products);
-  const priced = products.some((product) => product.from.price.kind !== "ask");
+type Field = "collection" | "weight" | "kind" | "material" | "audience" | "band";
 
-  const group = <K extends "kind" | "material" | "audience" | "band" | "collection">(
-    label: string,
-    key: K,
-    choices: [NonNullable<Filters[K]>, string][]
-  ) => {
+interface ProductFiltersProps {
+  filters: Filters;
+  products: PublicProduct[];
+  /** Which questions, in which order. */
+  fields: Field[];
+  path?: string;
+  collections?: Collection[];
+  audiences?: Audience[];
+}
+
+/** Links, so that every choice has an address to send on and works before any script has loaded. */
+export function ProductFilters({
+  filters,
+  products,
+  fields,
+  path,
+  collections = [],
+  audiences = Object.keys(AUDIENCES) as Audience[],
+}: ProductFiltersProps) {
+  const has = optionsIn(products);
+  // "Any gold" says nothing where everything is gold
+  const materials = has.materials.filter((m) => m !== "vang" || has.materials.includes("bac") || has.materials.includes("khac"));
+
+  const group = <K extends Field>(label: string, key: K, choices: [NonNullable<Filters[K]>, string][], fewest = 2) => {
     // A choice that is on stays in sight, or it could not be taken off
-    if (choices.length < 2 && !filters[key]) return null;
+    if (choices.length < fewest && !filters[key]) return null;
     return (
-      <div className={styles.filter} role="group" aria-label={label}>
+      <div key={key} className={styles.filter} role="group" aria-label={label}>
         <span aria-hidden>{label}</span>
         {choices.map(([value, name]) => {
           const on = filters[key] === value;
           return (
-            <Link key={value} href={filterHref(filters, { [key]: on ? undefined : value })} aria-current={on || undefined}>
+            <Link key={value} href={filterHref(filters, { [key]: on ? undefined : value }, path)} aria-current={on || undefined}>
               {name}
             </Link>
           );
@@ -39,16 +55,25 @@ export function ProductFilters(props: { filters: Filters; products: PublicProduc
     );
   };
 
+  const groups: Record<Field, () => React.ReactNode> = {
+    collection: () => group("Dịp", "collection", collections.map(({ slug, name }) => [slug, name]), 1),
+    weight: () =>
+      (filters.weight || products.some((p) => p.sizes.some((size) => size.weight !== null))) &&
+      group("Số chỉ", "weight", (Object.keys(WEIGHT_BANDS) as WeightBand[]).map((band) => [band, WEIGHT_NAMES[band]])),
+    kind: () => group("Loại", "kind", has.kinds.map((kind) => [kind, KINDS[kind]])),
+    material: () => group("Chất liệu", "material", materials.map((m) => [m, m === "vang" ? "Các loại vàng" : MATERIALS[m]])),
+    audience: () =>
+      group("Cho ai", "audience", audiences.filter((a) => has.audiences.includes(a)).map((audience) => [audience, AUDIENCES[audience]])),
+    band: () =>
+      (filters.band || products.some((product) => product.from.price.kind !== "ask")) &&
+      group("Giá", "band", (Object.keys(PRICE_BANDS) as PriceBand[]).map((band) => [band, BANDS[band]])),
+  };
+
   return (
     <nav className={styles.filters} aria-label="Lọc trang sức">
-      {collection && group("Bộ", "collection", [[collection.slug, `${collection.name} ×`]])}
-      {group("Loại", "kind", has.kinds.map((kind) => [kind, KINDS[kind]]))}
-      {group("Chất liệu", "material", has.materials.map((m) => [m, m === "vang" ? "Các loại vàng" : MATERIALS[m]]))}
-      {group("Cho ai", "audience", has.audiences.map((audience) => [audience, AUDIENCES[audience]]))}
-      {(priced || filters.band) &&
-        group("Giá", "band", (Object.keys(PRICE_BANDS) as PriceBand[]).map((band) => [band, BANDS[band]]))}
+      {fields.map((field) => groups[field]())}
       <div className={styles.filter}>
-        <Link href={filterHref(filters, { inStock: !filters.inStock })} aria-current={filters.inStock || undefined}>
+        <Link href={filterHref(filters, { inStock: !filters.inStock }, path)} aria-current={filters.inStock || undefined}>
           Chỉ món còn hàng
         </Link>
       </div>

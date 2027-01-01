@@ -199,52 +199,11 @@
 }
 
 /* ───── Price board ─────
-   A lacquered board in a gilt frame, set out from its middle: what the shop pays, the piece, what it asks */
+   In a gilt frame (gilt-frame.tsx), set out from its middle: what the shop pays, the piece, what it asks */
 
 .board {
-  --corner: clamp(3.5rem, 7vw, 5.5rem);
-  --rule: linear-gradient(var(--gold), var(--gold));
-  /* As the nib writes: broad downwards, thin across */
-  --side: calc(var(--corner) * 0.036);
-  --top: calc(var(--corner) * 0.02);
-  position: relative;
   padding: clamp(1.25rem, 4svh, 2.75rem) clamp(1rem, 5vw, 4.5rem) clamp(1.25rem, 4svh, 2.5rem);
-  border-radius: calc(var(--corner) * 0.5);
   text-align: center;
-  /* The frame runs from corner to corner; the pen joins it there */
-  background:
-    var(--rule) 50% calc(var(--corner) * 0.0235) / calc(100% - 2 * var(--corner)) var(--top) no-repeat,
-    var(--rule) 50% calc(100% - var(--corner) * 0.0235) / calc(100% - 2 * var(--corner)) var(--top) no-repeat,
-    var(--rule) calc(var(--corner) * 0.0155) 50% / var(--side) calc(100% - 2 * var(--corner)) no-repeat,
-    var(--rule) calc(100% - var(--corner) * 0.0155) 50% / var(--side) calc(100% - 2 * var(--corner)) no-repeat,
-    radial-gradient(70% 90% at 50% 0, #4a0d1ccc, transparent) 50% / calc(100% - 0.5rem) calc(100% - 0.5rem) no-repeat,
-    linear-gradient(#17040ab3, #17040ab3) 50% / calc(100% - 0.5rem) calc(100% - 0.5rem) no-repeat;
-}
-
-.corner {
-  --nib: 2.2px;
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--corner);
-  height: var(--corner);
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1;
-  stroke-linecap: round;
-}
-.corner:nth-of-type(2n) {
-  left: auto;
-  right: 0;
-  scale: -1 1;
-}
-.corner:nth-of-type(n + 3) {
-  top: auto;
-  bottom: 0;
-  scale: 1 -1;
-}
-.corner:nth-of-type(4) {
-  scale: -1 -1;
 }
 
 .boardHead {
@@ -331,99 +290,11 @@
   text-wrap: pretty;
 }
 
-/* Jewellery */
-
-.pieces {
-  background: var(--velvet-deep);
-}
-
-.piecesHead {
-  display: grid;
-  gap: 1.5rem 4rem;
-  align-items: end;
-  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
-}
-
-.wall {
-  display: grid;
-  gap: clamp(2.5rem, 5vw, 5rem) clamp(1.25rem, 2.6vw, 2.75rem);
-}
-
-.piece {
-  display: block;
-}
-
-.pieceFrame {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 4 / 5;
-}
-
-.pieceFrame img {
-  object-fit: cover;
-  transition: transform 1200ms var(--ease);
-}
-
-.piece:hover img {
-  transform: scale(1.035);
-}
-
-.pieceName {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding-top: 1.25rem;
-  font-size: clamp(2rem, 2.9vw, 2.75rem);
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.pieceName svg {
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--gold);
-  --icon-light: var(--gold-light);
-  --icon-line: 0.95;
-}
-
-.pieceName::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: #e6b45059;
-  transform-origin: left;
-  transition: background-color 300ms;
-}
-
-.piece:hover .pieceName::after {
-  background: var(--gold);
-}
-
-.productName {
-  display: block;
-  padding-top: 1.25rem;
-  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.allPieces {
-  composes: secondary from "../../components/brand/actions.module.css";
-  margin-top: 2.5rem;
-}
-
 .season {
   display: grid;
   gap: 1.5rem;
   padding-bottom: 0;
   background: var(--velvet-deep);
-}
-
-.note {
-  margin-top: 1.25rem;
-  font-size: 0.9375rem;
-  color: #d3aeaa;
 }
 
 /* The shop: one field of gold */
@@ -663,33 +534,6 @@
   .unposted {
     grid-template-columns: 1fr 1fr;
   }
-  .piecesHead {
-    grid-template-columns: 1.4fr 1fr;
-  }
-  .wall {
-    grid-template-columns: repeat(12, 1fr);
-    align-items: start;
-  }
-  .piece:nth-child(1) {
-    grid-column: 1 / 9;
-  }
-  .piece:nth-child(1) .pieceFrame {
-    aspect-ratio: 3 / 2;
-  }
-  .piece:nth-child(2) {
-    grid-column: 9 / -1;
-    margin-top: 9vw;
-  }
-  .piece:nth-child(3) {
-    grid-column: 2 / 6;
-  }
-  .piece:nth-child(4) {
-    grid-column: 6 / -1;
-    margin-top: 6vw;
-  }
-  .piece:nth-child(4) .pieceFrame {
-    aspect-ratio: 3 / 2;
-  }
   .shop {
     grid-template-columns: 5fr 7fr;
   }
@@ -848,9 +692,6 @@
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .primary::before {
     display: none;
-  }
-  .piece:hover img {
-    transform: none;
   }
   .journey {
     height: auto;

@@ -31,5 +31,13 @@ export const PRICE_BANDS = {
   "tu-15": [15e6, Infinity],
 } as const;
 
+/** From, inclusive, and to, exclusive, in chỉ. */
+export const WEIGHT_BANDS = {
+  "duoi-1": [0, 1],
+  "1-2": [1, 2],
+  "2-5": [2, 5],
+  "tu-5": [5, Infinity],
+} as const;
+
 export const MAX_PHOTOS = 6;
 export const NEW_DAYS = 30;

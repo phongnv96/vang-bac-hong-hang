@@ -40,6 +40,13 @@ test("a number that cannot be read is called that, not missing, and never droppe
   assert.equal(error("ask", { weight: "" }), undefined);
 });
 
+test("a piece with a fixed price may say what it weighs", () => {
+  const fixed = (weight) => toInput(filled({ pricing: "fixed", sizes: [{ ...filled().sizes[0], weight, price: "1.500.000" }] }), ["/anh/a.jpg"]);
+  assert.deepEqual(fixed("1,5").input.sizes[0], { label: "", quantity: 2, weight: 1.5, labour: null, price: 1500000 });
+  assert.equal(fixed("").input.sizes[0].weight, null);
+  assert.equal(fixed("1 chỉ 5").error, "Trọng lượng chỉ ghi số, ví dụ 1,5");
+});
+
 test("every unfinished piece is kept on its own", () => {
   const store = new Map();
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
@@ -58,7 +65,7 @@ test("every unfinished piece is kept on its own", () => {
 });
 
 test("the owner sees the customer's price, or why there is none", () => {
-  assert.deepEqual(preview(filled(), sell), { price: { kind: "weight", perChi: 10000000, gold: 15000000, labour: 300000, total: 15300000 }, several: false });
+  assert.deepEqual(preview(filled(), sell), { price: { kind: "weight", total: 15300000 }, several: false });
   assert.equal(preview(filled(), {}).reason, "Hôm nay chưa đăng giá Nhẫn Tròn");
   assert.equal(preview(filled({ sizes: [{ ...filled().sizes[0], weight: "" }] }), sell).reason, "Chưa nhập trọng lượng");
   assert.equal(preview(filled({ sizes: [{ ...filled().sizes[0], labour: "" }] }), sell).reason, "Chưa nhập tiền công");

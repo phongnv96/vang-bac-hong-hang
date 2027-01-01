@@ -16,16 +16,19 @@ const piece = (over = {}) => {
 const ids = (products, filters) => applyFilters(products, { ...NONE, ...filters }).items.map((p) => p.id);
 
 test("an address nobody should have typed is an address without filters", () => {
-  assert.deepEqual(readFilters({ gia: "abc", loai: "<script>", xem: "-5", cho: ["nu", "nam"], "chat-lieu": "toString", dip: "../x", "con-hang": "co", la: "1" }), NONE);
+  assert.deepEqual(readFilters({ gia: "abc", loai: "<script>", xem: "-5", cho: ["nu", "nam"], "chat-lieu": "toString", dip: "../x", nang: "3", "con-hang": "co", la: "1" }), NONE);
   assert.equal(NONE.shown, 24);
   assert.ok(!isFiltered(NONE));
   for (const [typed, shown] of [["30", 48], ["48", 48], ["99999", 240], ["0", 24], ["1e2", 24]]) assert.equal(readFilters({ xem: typed }).shown, shown, typed);
 });
 
 test("a link reads back as the filters it was made from", () => {
-  const all = { ...NONE, kind: "lac-vong", material: "vang", audience: "tre-em", band: "duoi-2", collection: "tet-2027", inStock: true };
+  const all = { ...NONE, kind: "lac-vong", material: "vang", audience: "tre-em", band: "duoi-2", weight: "2-5", collection: "tet-2027", inStock: true };
   assert.deepEqual(read(filterHref(NONE, all)), all);
-  assert.equal(filterHref(all, { kind: undefined, material: undefined, audience: undefined, band: undefined, collection: undefined, inStock: false }), "/san-pham");
+  assert.equal(filterHref(all, { kind: undefined, material: undefined, audience: undefined, band: undefined, weight: undefined, collection: undefined, inStock: false }), "/san-pham");
+  assert.equal(filterHref(NONE, { weight: "1-2" }, "/do-cuoi"), "/do-cuoi?nang=1-2");
+  assert.equal(filterHref(NONE, {}, "/do-cuoi"), "/do-cuoi");
+  assert.ok(isFiltered({ ...NONE, weight: "1-2" }));
   assert.deepEqual(read(filterHref({ ...all, shown: 72 }, { band: "2-5" })), { ...all, band: "2-5" }, "a new filter starts from the top");
   assert.equal(read(filterHref(all, { shown: 48 })).shown, 48);
 });
@@ -62,6 +65,18 @@ test("pieces without a price are in no band, and are counted when the rest fits"
   const { items, unpriced } = applyFilters(products, { ...NONE, kind: "nhan", band: "duoi-2" });
   assert.deepEqual([items.length, unpriced], [1, 1]);
   assert.equal(applyFilters(products, NONE).unpriced, 0);
+});
+
+test("a weight band looks at the sizes in stock, and counts the pieces that have no weight", () => {
+  const ring = (weights, stock) => { const p = piece({ totals: weights.map(() => 1e6), stock }); p.sizes.forEach((s, i) => { s.weight = weights[i]; }); return p; };
+  const found = (p, weight) => applyFilters([p], { ...NONE, weight }).items.length;
+  const two = ring([1, 2], [true, false]);
+  assert.deepEqual([found(two, "1-2"), found(two, "2-5")], [1, 0]);
+  assert.equal(found(ring([2], [false]), "2-5"), 1, "sold out: any size, to ask for one like it");
+  assert.deepEqual([found(ring([5]), "2-5"), found(ring([5]), "tu-5"), found(ring([0.5]), "duoi-1")], [0, 1, 1]);
+  const { items, unweighed } = applyFilters([ring([1]), piece(), piece({ kind: "kieng" })], { ...NONE, kind: "nhan", weight: "1-2" });
+  assert.deepEqual([items.length, unweighed], [1, 1]);
+  assert.equal(applyFilters([piece()], NONE).unweighed, 0);
 });
 
 test("in stock first, then featured, then new", () => {

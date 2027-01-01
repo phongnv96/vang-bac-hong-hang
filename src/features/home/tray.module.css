@@ -1,0 +1,375 @@
+/* A jeweller's tray on the counter: slots in the frame of the price board */
+
+.counter {
+  display: grid;
+  gap: 1.75rem clamp(2rem, 5vw, 5rem);
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 4vw, 4rem);
+  background: #21060d;
+}
+.counter > * {
+  min-width: 0;
+}
+
+.lead {
+  max-width: 30rem;
+  margin-top: 1rem;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.tray {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.375rem;
+}
+/* Clear of the curls in the corners */
+.side {
+  padding: clamp(1.625rem, 3.2vw, 2.5rem);
+}
+
+.tray li {
+  transition:
+    opacity 300ms,
+    filter 300ms;
+}
+.tray li[data-off] {
+  opacity: 0.16;
+  filter: saturate(0.4);
+}
+.tray a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: #3f0f1b;
+}
+/* The slot is sunk into the tray */
+.tray a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0.375rem 0.625rem #000000b3,
+    inset 0 0 0 1px #e6b45059;
+  transition: box-shadow 300ms;
+}
+.tray img {
+  object-fit: cover;
+}
+.tray a:hover::after,
+.tray a:focus-visible::after,
+.tray li[data-held] a::after {
+  box-shadow: inset 0 0 0 2px #fbe3a6;
+}
+/* A finger opens the piece itself: the closer look is for the mouse and the keyboard, on wide screens */
+.look {
+  display: none;
+}
+.open {
+  composes: secondary from "../../components/brand/actions.module.css";
+  margin-top: 1rem;
+}
+
+/* Words on hairlines, as on the price board: the kind, and how many there are */
+.kinds ul {
+  border-bottom: 1px solid #e6b45059;
+}
+.kinds li a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid #e6b45059;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 700;
+  transition: color 200ms;
+}
+.kinds li a:hover,
+.kinds li a:focus-visible {
+  color: #fbe3a6;
+}
+.kinds li span:last-child {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: #d3aeaa;
+}
+
+.all {
+  composes: secondary from "../../components/brand/actions.module.css";
+  margin-top: 1.75rem;
+}
+
+/* Everything hangs on the middle axis: the title, the tray, and under it the kinds in one row as wide as the tray */
+@media (min-width: 860px) {
+  .counter {
+    justify-items: center;
+    row-gap: 0;
+    text-align: center;
+  }
+  .words svg {
+    margin-inline: auto;
+  }
+  .lead {
+    max-width: none;
+    margin-inline: auto;
+  }
+  .side,
+  .kinds {
+    width: 100%;
+    max-width: 82rem;
+  }
+  .side {
+    margin-top: 2.5rem;
+  }
+  .tray {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.625rem;
+  }
+  .kinds {
+    margin-top: 2.25rem;
+  }
+
+  /* A look at the piece from closer by, beside it, three slots wide and never outside the tray. The mouse can go over into it */
+  .bed {
+    position: relative;
+  }
+  .look {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: calc(var(--first) * (100% + 0.625rem) / 6); /* the first slot it covers */
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 1.5rem;
+    width: calc(50% - 0.3125rem);
+    min-height: max(19rem, min(26rem, 29.5vw)); /* tall enough to see the whole piece */
+    padding: 1.625rem;
+    --frame-corner: 3.5rem;
+    --frame-ground: #17040a;
+    box-shadow: 0 1.5rem 2.5rem #000000b3;
+    text-align: left;
+    animation: appear 160ms;
+    transition:
+      opacity 160ms,
+      visibility 160ms,
+      top 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      left 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      translate 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .look[data-half="1"] {
+    --from: 100%; /* it opens from the side of its slot */
+  }
+  /* Under the first of three rows it stands on the bottom of the tray, so that one row always stays free */
+  .look[data-low] {
+    top: 100%;
+    translate: 0 -100%;
+  }
+  .look:not([data-open]) {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* One photograph large, all of them in a row under it: the one the mouse goes over comes up */
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: 1fr;
+    gap: 0.375rem;
+  }
+  .photos > span {
+    position: relative;
+    aspect-ratio: 1;
+    background: #3f0f1b;
+  }
+  .photos > :first-child {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+  }
+  .photos img {
+    object-fit: cover;
+  }
+  .photos > :first-child img {
+    opacity: 0;
+    transition: opacity 250ms;
+  }
+  .photos > :first-child img[data-shown] {
+    opacity: 1;
+  }
+  .photos > :not(:first-child)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px #e6b45059;
+    transition: box-shadow 200ms;
+  }
+  .photos > [data-shown]::after {
+    box-shadow: inset 0 0 0 2px #fbe3a6;
+  }
+
+  /* The lamp over the counter: its light goes over the large photograph with the mouse, and the metal answers. Overlay hides
+     nothing: it only makes light parts lighter. */
+  .photos > :first-child::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at calc(var(--x, 0.5) * 100%) calc(var(--y, 0.5) * 100%), #fff1c9, transparent 45%);
+    mix-blend-mode: overlay;
+    opacity: 0.75;
+  }
+
+  .name {
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .weight {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .look dl {
+    margin-block: 0.625rem;
+    border-top: 1px solid #e6b45059;
+  }
+  .look dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid #e6b4502e;
+    line-height: 1.4;
+  }
+  .look dt {
+    flex: none;
+    color: #d3aeaa;
+  }
+  .look dd {
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .kinds ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border: 0;
+  }
+  .kinds li + li {
+    border-left: 1px solid #e6b45059;
+  }
+  .kinds li a {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.5rem;
+    border: 0;
+  }
+}
+
+/* Narrow slots: the photograph stays square, and is itself the way to the piece */
+@media (min-width: 860px) and (max-width: 1179px) {
+  .look {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    min-height: 0;
+    padding: 1.25rem;
+  }
+  .photos {
+    grid-template-rows: auto;
+    align-content: start;
+  }
+  .photos > :first-child {
+    aspect-ratio: 1;
+  }
+  .look dl {
+    font-size: 0.9375rem;
+  }
+  .open {
+    display: none;
+  }
+}
+
+/* Pointing at a piece: the others step back, the pen writes the corners of the frame, the picture opens like an iris from the
+   side of its slot, and the rest is laid out after it. All within 700 ms. */
+@media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .tray:has([data-held]) li:not([data-held]) {
+    opacity: 0.4;
+  }
+  .look {
+    & > svg path {
+      animation: write 620ms cubic-bezier(0.5, 0, 0.2, 1) both;
+    }
+    & .photos > :first-child {
+      animation: iris 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    & .photos > :not(:first-child),
+    & .facts > *,
+    & .facts dl > div {
+      animation: deal 420ms 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    & .photos > :nth-child(3),
+    & .facts dl > div:nth-child(2) {
+      animation-delay: 200ms;
+    }
+    & .photos > :nth-child(n + 4),
+    & .facts dl > div:nth-child(n + 3) {
+      animation-delay: 260ms;
+    }
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes write {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes iris {
+  from {
+    clip-path: circle(0% at var(--from, 0%) 50%);
+  }
+  to {
+    clip-path: circle(150% at var(--from, 0%) 50%);
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* The pieces are laid into their slots, once */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .tray a {
+      animation: lay linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes lay {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .look,
+  .photos > :first-child img {
+    animation: none;
+    transition: none;
+  }
+}
